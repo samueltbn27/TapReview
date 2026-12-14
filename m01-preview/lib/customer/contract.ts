@@ -15,7 +15,11 @@ const uniqueIds = (entries: { id: string }[]) =>
 // Provisional wire shape for GET. Map the agreed response here at integration.
 export const accessPointResponse = z.object({
   data: z.object({
-    business: z.object({ name: publicLabel, googleReviewUrl: z.string().nullish() }),
+    business: z.object({
+      name: publicLabel,
+      googleReviewUrl: z.string().nullish(),
+      logoUrl: z.string().nullish().catch(undefined),
+    }),
     accessPoint: z.object({
       label: publicLabel,
       visitType: z.enum(["dine_in", "takeaway"]),
@@ -45,16 +49,25 @@ export const feedbackResponse = z.object({
 
 export type Receipt = z.infer<typeof feedbackResponse>["data"];
 
-export function googleReviewLink(value: string | null | undefined) {
+function publicHttpsUrl(value: string | null | undefined) {
   if (!value) return undefined;
   try {
     const url = new URL(value);
-    if (url.protocol !== "https:" || url.username || url.password || url.port) return undefined;
-    const accepted =
-      (url.hostname === "search.google.com" && url.pathname === "/local/writereview") ||
-      (url.hostname === "g.page" && /^\/[^/]+\/review\/?$/.test(url.pathname));
-    return accepted ? url.href : undefined;
+    return url.protocol === "https:" && !url.username && !url.password && !url.port ? url : undefined;
   } catch {
     return undefined;
   }
+}
+
+export function businessLogoUrl(value: string | null | undefined) {
+  return publicHttpsUrl(value)?.href;
+}
+
+export function googleReviewLink(value: string | null | undefined) {
+  const url = publicHttpsUrl(value);
+  if (!url) return undefined;
+  const accepted =
+    (url.hostname === "search.google.com" && url.pathname === "/local/writereview") ||
+    (url.hostname === "g.page" && /^\/[^/]+\/review\/?$/.test(url.pathname));
+  return accepted ? url.href : undefined;
 }

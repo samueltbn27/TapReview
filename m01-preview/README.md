@@ -63,7 +63,7 @@ Mode ini menerima origin loopback, memakai server yang sudah berjalan, dan hanya
 - **Fondasi M03/M04.** Pindahkan route `app/f/[token]`, `components/customer`, dan klien serta kontrak di `lib/customer` ke struktur proyek tim. Gabungkan gaya customer dan metadata noindex ke layout rute customer. Gunakan komponen shadcn/ui, font, token, dan konfigurasi tooling yang disetujui tim.
 - **M03 dan M05.** Tinjau [draf kontrak GET titik akses](#draf-kontrak-get-titik-akses) untuk penguncian bentuk respons dan perilaku token publik.
 - **M03.** POST `/api/v1/public/feedback` menerima payload PRD §10.3. Respons `201` untuk kiriman baru dan `200` untuk retry berisi `{data:{feedbackId,submittedAt}}`. Dalam satu transaksi Supabase, resolve token, verifikasi status dan kepemilikan menu/aspek, lalu tulis feedback, detail, dan snapshot. Gunakan constraint unik per titik akses dan `submissionKey`; payload berbeda dengan kunci yang sama mendapat HTTP 409. Terapkan rate limit yang konsisten di lingkungan serverless. Respons 400/413/422 berarti kiriman ditolak tanpa penulisan; setelah putus koneksi atau 5xx, UI mengulangi payload awal.
-- **M02.** Sediakan daftar menu aktif dan aspek dari konfigurasi tenant. Dashboard mengonsumsi hasil penyimpanan M03 beserta snapshot nama menu dan label aspek untuk histori. Baseline BR-02/03 memakai semua aspek aktif dan mengizinkan melewati rating menu.
+- **M02.** Sediakan profil bisnis, menu aktif, dan konfigurasi aspek tenant. Perubahan profil muncul di M01 ketika pelanggan membuka atau memuat ulang tautan. Dashboard mengonsumsi hasil penyimpanan M03 beserta snapshot nama menu dan label aspek untuk histori. Baseline BR-02/03 memakai semua aspek aktif dan mengizinkan melewati rating menu.
 - **M05.** QR dan NFC membuka URL HTTPS `/f/<token>`. Lakukan uji fisik pada HP dan tag yang tersedia setelah endpoint lokal bersama siap.
 - **M03/M04.** Ganti route handler preview dengan endpoint bersama dan keluarkan file `mock.ts` dari jalur integrasi. Preview menyimpan kiriman dalam satu proses, sehingga data hilang saat proses berhenti dan idempotensi belum diuji lintas instance. Mock aktif hanya dengan `TAPREVIEW_MOCK=1`; environment Vercel tim memakai endpoint asli.
 - **M01/M02/M03.** Sepakati allowlist Google Review. Preview menerima HTTPS Google Search `/local/writereview` dan `g.page/<slug>/review`. CUS-09 menunggu kontrak event klik; link opsional CUS-08 tersedia pada semua skor ketika URL valid.
@@ -75,7 +75,7 @@ Mode ini menerima origin loopback, memakai server yang sudah berjalan, dan hanya
 ```ts
 type PublicAccessPointResponse = {
   data: {
-    business: { name: string; googleReviewUrl: string | null };
+    business: { name: string; googleReviewUrl: string | null; logoUrl?: string | null };
     accessPoint: { label: string; visitType: "dine_in" | "takeaway" };
     aspects: Array<{ id: string; label: string }>;
     menus: Array<{ id: string; name: string; category?: string | null }>;
@@ -86,12 +86,13 @@ type PublicAccessPointResponse = {
 | Bagian | Usulan untuk disepakati |
 |---|---|
 | Identitas publik | Berikan nama bisnis dan label titik sebagai teks nonkosong. Batasi payload ke bidang publik di atas. Nama `isFixture` dipakai fixture lokal. |
+| Gambar profil | `business.logoUrl` adalah usulan opsional untuk ditinjau M02/M03. Jika tersedia, kembalikan URL HTTPS untuk gambar publik dari penyimpanan yang disetujui tim. Gunakan `null` atau abaikan field pada bisnis tanpa gambar. M01 menampilkan ikon cadangan apabila gambar tidak tersedia, tidak valid, atau gagal dimuat. |
 | Aspek | Urutkan sesuai konfigurasi bisnis untuk tipe kunjungan. Gunakan UUID unik per daftar. Pada baseline BR-05, dine-in memiliki kebersihan dan kenyamanan, sedangkan takeaway memiliki kemasan. Pertahankan ID agar POST bisa memverifikasi pilihan yang pelanggan terima. |
 | Menu | Kembalikan menu aktif dari bisnis yang terikat ke titik dan gunakan UUID unik per daftar. Katalog kosong memakai `[]`, sehingga pelanggan tetap bisa memberi rating umum. |
 | Google Review | Kembalikan `null` saat URL belum dikonfigurasi. Gunakan URL HTTPS yang lolos allowlist tim. Pertahankan nilai yang sama untuk setiap skor pelanggan. |
 | Status dan cache | Gunakan `200 { data: … }` untuk titik aktif pada bisnis aktif. Gunakan respons `404 { error: { code: "NOT_FOUND", message: string } }` yang sama untuk token tidak dikenal, titik nonaktif, dan bisnis suspended. Usulan header `Cache-Control: no-store` berlaku pada respons sukses dan error agar perubahan status segera tercermin. Endpoint publik memakai rate limit server dengan HTTP 429. |
 
-**Review M03.** Cocokkan proyeksi publik, UUID, aturan nilai kosong, respons status, dan cache dengan handler Supabase. Uji menu bisnis lain dan menu arsip melalui GET serta POST.
+**Review M03.** Cocokkan proyeksi publik, UUID, aturan nilai kosong, respons status, dan cache dengan handler Supabase. Untuk gambar opsional, resolve URL dari profil publik bisnis yang ditentukan token. Uji menu bisnis lain dan menu arsip melalui GET serta POST.
 
 **Review M05.** Cocokkan sumber label dan `visitType`, resolve token dari QR/NFC, dan pastikan penonaktifan titik atau penangguhan bisnis menghasilkan 404 untuk tautan yang sama.
 

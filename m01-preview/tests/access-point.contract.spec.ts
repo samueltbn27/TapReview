@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
-import { accessPointResponse } from "../lib/customer/contract";
+import { accessPointResponse, businessLogoUrl } from "../lib/customer/contract";
 
 const external = Boolean(process.env.TAPREVIEW_CONTRACT_BASE_URL);
 
@@ -32,7 +32,14 @@ for (const { type, setting, mockToken } of activeFixtures) {
     expect(Object.keys(wire.data).sort()).toEqual(
       external ? ["accessPoint", "aspects", "business", "menus"] : ["accessPoint", "aspects", "business", "isFixture", "menus"],
     );
-    expect(Object.keys(wire.data.business).sort()).toEqual(["googleReviewUrl", "name"]);
+    const hasLogo = Object.hasOwn(wire.data.business, "logoUrl");
+    expect(Object.keys(wire.data.business).sort()).toEqual(
+      hasLogo ? ["googleReviewUrl", "logoUrl", "name"] : ["googleReviewUrl", "name"],
+    );
+    if (hasLogo && wire.data.business.logoUrl !== null) {
+      expect(typeof wire.data.business.logoUrl).toBe("string");
+      expect(businessLogoUrl(data.business.logoUrl)).toBeDefined();
+    }
     expect(Object.keys(wire.data.accessPoint).sort()).toEqual(["label", "visitType"]);
     for (const aspect of wire.data.aspects) {
       expect(Object.keys(aspect).sort()).toEqual(["id", "label"]);

@@ -112,6 +112,63 @@ test("respons produksi · tampilan pelanggan memakai identitas bisnis tanpa labe
   await screenshot(page, "10-tampilan-pelanggan-390");
 });
 
+test("profil bisnis dari API · nama dan logo dapat diganti tanpa memperbesar kartu mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const assets = "https://assets.tapreview.test";
+  let profile = { name: "Kedai Sore", logoUrl: `${assets}/kedai-sore.svg` };
+  await page.route(`${assets}/**`, (route) => {
+    const headers = route.request().headers();
+    expect(headers.referer).toBeUndefined();
+    return route.fulfill({
+      contentType: "image/svg+xml",
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96"><rect width="96" height="96" rx="18" fill="#0F766E"/><circle cx="48" cy="43" r="18" fill="#FDE68A"/><path d="M24 70h48" stroke="#D1FAE5" stroke-width="6" stroke-linecap="round"/></svg>',
+    });
+  });
+  await page.route("**/api/v1/public/access-points/*", async (route) => {
+    const response = await route.fetch();
+    const { data } = await response.json() as { data: CustomerAccess };
+    await route.fulfill({ response, json: { data: { ...data, business: { ...data.business, ...profile } } } });
+  });
+
+  const logo = page.locator(".business-symbol img");
+  await open(page);
+  await expect(page.getByText("Kedai Sore", { exact: true })).toBeVisible();
+  await expect(logo).toHaveAttribute("src", profile.logoUrl);
+  await expect(logo).toHaveJSProperty("naturalWidth", 96);
+  expect((await logo.boundingBox())?.height).toBeLessThanOrEqual(36);
+  await screenshot(page, "12-logo-bisnis-390");
+
+  profile = { name: "Kedai Pagi", logoUrl: `${assets}/kedai-pagi.svg` };
+  await open(page);
+  await expect(page.getByText("Kedai Pagi", { exact: true })).toBeVisible();
+  await expect(logo).toHaveAttribute("src", profile.logoUrl);
+  await expect(logo).toHaveJSProperty("naturalWidth", 96);
+});
+
+test("logo kosong, format keliru, HTTP atau gagal dimuat memakai ikon cadangan", async ({ page }) => {
+  const unavailable = "https://assets.tapreview.test/missing";
+  await page.route(unavailable, (route) => route.fulfill({ status: 404 }));
+  let invalidImageRequested = false;
+  await page.route("http://assets.tapreview.test/**", (route) => {
+    invalidImageRequested = true;
+    return route.abort();
+  });
+
+  const logo = page.locator(".business-symbol img");
+  const fallback = page.locator(".business-symbol svg");
+  for (const logoUrl of [null, 123, "http://assets.tapreview.test/unsafe.png", unavailable]) {
+    await page.route("**/api/v1/public/access-points/*", async (route) => {
+      const response = await route.fetch();
+      const { data } = await response.json() as { data: CustomerAccess };
+      await route.fulfill({ response, json: { data: { ...data, business: { ...data.business, logoUrl } } } });
+    }, { times: 1 });
+    await open(page);
+    await expect(fallback).toBeVisible();
+    await expect(logo).toHaveCount(0);
+  }
+  expect(invalidImageRequested).toBe(false);
+});
+
 test("validasi rating dan komentar · fokus, keyboard dan langkah kembali", async ({ page }) => {
   await open(page);
   await page.getByRole("button", { name: "Lanjutkan" }).click();

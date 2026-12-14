@@ -119,8 +119,17 @@ h1[tabindex]:focus-visible {
   color: #d6fff7;
   display: grid;
   height: 47px;
+  overflow: hidden;
   place-items: center;
   width: 47px;
+}
+
+.business-symbol img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: white;
 }
 
 .business-name {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import Image from "next/image";
 import {
   ArrowLeft, ArrowRight, ArrowUpRight, Check, CircleAlert, Coffee, Link2Off, LoaderCircle,
   LockKeyhole, MapPin, Send, ShoppingBag, SmartphoneNfc, Utensils,
@@ -9,7 +10,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { CustomerApiError, resolveAccess, submitFeedback } from "@/lib/customer/api";
-import { COMMENT_LIMIT, googleReviewLink, type CustomerAccess, type FeedbackPayload, type Rating } from "@/lib/customer/contract";
+import { businessLogoUrl, COMMENT_LIMIT, googleReviewLink, type CustomerAccess, type FeedbackPayload, type Rating } from "@/lib/customer/contract";
 import { RatingField } from "./rating";
 
 const steps = ["Pengalaman", "Menu", "Kirim"];
@@ -98,11 +99,18 @@ export function CustomerFeedback({ token }: { token: string }) {
 }
 
 function BusinessIntro({ point }: { point: CustomerAccess }) {
+  const [failedLogo, setFailedLogo] = useState<string>();
+  const logoUrl = businessLogoUrl(point.business.logoUrl);
   const takeaway = point.accessPoint.visitType === "takeaway";
   return (
     <aside className="business-aside" aria-label="Informasi kunjungan">
       <div className="business-card">
-        <div className="business-symbol"><Coffee size={25} strokeWidth={1.65} aria-hidden="true" /></div>
+        <div className="business-symbol">
+          {logoUrl && logoUrl !== failedLogo
+            ? <Image src={logoUrl} alt="" width={96} height={96} unoptimized loading="eager"
+                referrerPolicy="no-referrer" onError={() => setFailedLogo(logoUrl)} />
+            : <Coffee size={25} strokeWidth={1.65} aria-hidden="true" />}
+        </div>
         <div className="business-copy">
           <p className="business-context">Umpan balik pelanggan</p>
           <p className="business-name">{point.business.name}</p>
