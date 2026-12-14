@@ -296,6 +296,38 @@ test.describe("sentuhan di Chrome mobile emulation", () => {
   });
 });
 
+test("mobile 390 × 844 · penilaian dan tombol lanjut muat di layar awal", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page);
+  await page.evaluate(() => document.fonts.ready);
+  const lastRating = page.getByRole("group", { name: "Harga" });
+  await expect(lastRating).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("button", { name: "Lanjutkan" })).toBeInViewport({ ratio: 1 });
+  await expect(page.locator("html")).toHaveJSProperty("scrollHeight", 844);
+});
+
+test("mobile 320 × 640 · tombol tetap terlihat dan fokus validasi bebas dari toolbar", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await open(page);
+  await page.evaluate(() => document.fonts.ready);
+  const next = page.getByRole("button", { name: "Lanjutkan" });
+  await expect(next).toBeInViewport({ ratio: 1 });
+  mkdirSync(evidence, { recursive: true });
+  await page.screenshot({ path: `${evidence}/11-tombol-mobile-320.png`, animations: "disabled" });
+
+  const groups = await page.getByRole("group").all();
+  for (const group of groups.slice(0, -1)) await group.getByRole("radio", { name: /^5 bintang/ }).check();
+  await next.click();
+  const missingRating = page.getByRole("group", { name: "Harga" }).getByRole("radio", { name: /^1 bintang/ });
+  await expect(missingRating).toBeFocused();
+  const toolbar = page.locator(".form-actions");
+  await expect.poll(async () => {
+    const [toolbarBounds, ratingBounds] = await Promise.all([toolbar.boundingBox(), missingRating.boundingBox()]);
+    return Boolean(toolbarBounds && ratingBounds && ratingBounds.y >= 0 &&
+      ratingBounds.y + ratingBounds.height <= toolbarBounds.y);
+  }).toBe(true);
+});
+
 for (const [index, width] of [320, 390, 768, 1024, 1440].entries()) {
   test(`viewport ${width}px · layout, target rating dan aksesibilitas`, async ({ page }) => {
     await page.setViewportSize({ width, height: width >= 768 ? 990 : 844 });

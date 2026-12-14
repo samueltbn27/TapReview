@@ -591,6 +591,73 @@ h1[tabindex]:focus-visible {
   .step-index { flex-basis: 27px; height: 27px; }
 }
 
+@media (max-width: 767px) {
+  .topbar-inner { min-height: 48px; }
+  .wordmark > span { width: 29px; height: 29px; }
+  .customer-main { padding-block-start: 10px; }
+  .feedback-grid { gap: 10px; }
+
+  .business-card {
+    border-radius: 18px;
+    column-gap: 10px;
+    padding: 10px 12px;
+    row-gap: 3px;
+  }
+
+  .business-symbol { grid-row: span 2; width: 36px; height: 36px; border-radius: 10px; }
+  .business-symbol svg { width: 21px; height: 21px; }
+  .business-context { display: none; }
+  .business-name { font-size: 1.125rem; }
+  .visit-meta { grid-column: 2; border: 0; margin: 0; padding: 0; gap: 4px 10px; }
+  .visit-meta svg { width: 13px; height: 13px; }
+
+  .steps { margin-bottom: 8px; }
+  .steps li { padding-top: 4px; }
+  .feedback-form { border-radius: 20px; padding: 14px; }
+  .form-heading { margin-bottom: 12px; }
+  .form-heading h1 { font-size: clamp(1.375rem, 5.5vw, 1.8rem); }
+  .form-heading p { margin-top: 4px; line-height: 1.4; }
+
+  .rating-large legend { margin-bottom: 5px; }
+  .rating-large .rating-option > span { min-height: 44px; flex-direction: row; gap: 4px; }
+  .rating-large .rating-option svg { width: 19px; height: 19px; }
+  .rating-caption { margin-top: 4px; }
+
+  .aspect-section { margin-top: 14px; }
+  .aspect-section > p { font-size: .8125rem; margin-top: 0; }
+  .aspect-list { margin-top: 3px; }
+  .aspect-list > fieldset { padding-block: 4px 6px; }
+  .aspect-list > fieldset:last-child { padding-block-end: 0; }
+  .aspect-list legend { margin: 2px 0 3px; font-size: .8125rem; line-height: 1.3; }
+
+  .menu-list { gap: 6px; }
+  .menu-choice { min-height: 48px; padding: 6px 11px; }
+  .customer-footer { padding-block: 12px; }
+}
+
+@media (min-width: 375px) and (max-width: 767px) {
+  .aspect-list legend { width: calc(100% - 230px); padding-inline-end: 8px; margin-block: 0; }
+  .aspect-list .rating-options { clear: none; margin-inline-start: auto; width: 230px; gap: 2px; }
+  .aspect-list .rating-option > span { gap: 2px; }
+  .aspect-list > fieldset { padding-block: 5px; }
+}
+
+@media (max-width: 767px) and (min-height: 420px) {
+  html:has(.feedback-form) { scroll-padding-block-end: 70px; }
+
+  .form-actions {
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 1;
+    background: #fff;
+    border-radius: 0 0 19px 19px;
+    margin: 12px -14px -14px;
+    padding: 8px 14px max(8px, env(safe-area-inset-bottom));
+  }
+
+  .feedback-form:has(textarea:focus) .form-actions { position: static; }
+}
+
 @media (min-width: 768px) {
   .topbar-inner { padding-inline: 28px; }
   .customer-main { padding: 36px 28px 0; }

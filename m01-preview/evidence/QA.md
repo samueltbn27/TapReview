@@ -13,12 +13,24 @@ Tanggal 14 Desember 2026 WIB. Baseline repositori tim `a83c72e`, ditambah previe
 | CUS-09 | Catat klik pada CTA review. | BLOCKED. Menunggu kontrak event dari tim. |
 | T-21 | Tidak ada overflow, rating dapat digunakan dengan keyboard dan sentuhan, aksesibilitas dasar. | PASS untuk tiga langkah di 320/390/768/1024/1440 px, keyboard desktop, sentuhan dalam emulasi Chrome, dan pemeriksaan axe. VoiceOver dan browser HP fisik belum diuji. |
 | T-22, sisi M01 | Penanganan batas permintaan dan data formulir tidak konsisten. | PASS. GET 429 menampilkan pesan batas permintaan dan bisa dimuat ulang. POST 429 mempertahankan isian serta kunci retry. GET dengan ID menu/aspek duplikat dapat dimuat ulang setelah respons diperbaiki. Enforcement rate limit server memerlukan verifikasi M03. |
-| T-23 | Lint, typecheck, build, dan alur production lokal. | PASS. Build, lint, dan typecheck berhasil. Seluruh 24 pengujian Playwright lulus dalam 12,3 detik. Lima cek kontrak lulus saat dijalankan terpisah. |
+| T-23 | Lint, typecheck, build, dan alur production lokal. | PASS. Build, lint, dan typecheck berhasil. Seluruh 26 pengujian Playwright lulus dalam 11,3 detik. Lima cek kontrak lulus saat dijalankan terpisah. |
 | T-24 | NFC fisik dan QR dunia nyata. | BLOCKED. URL web diuji lewat navigasi langsung; uji fisik menunggu M05 dan perangkat. |
 
 Pada pengukuran lab build sebelum penyesuaian kecil jarak stepper dan outline fokus, halaman dine-in merespons HTTP 200 dan heading formulir terlihat pada 113, 88, dan 89 ms dalam tiga navigasi terpisah di Chrome headless 390 × 844, localhost, tanpa throttling. Pengukuran tersebut memakai waktu navigasi browser sampai heading terlihat. LCP tidak menghasilkan entri dalam pengukuran itu. INP dan Core Web Vitals penggunaan nyata belum diverifikasi.
 
 Smoke test build tanpa fixture juga lulus. Next.js meneruskan GET dan POST ke API simulasi loopback melalui `TAPREVIEW_PUBLIC_API_ORIGIN`. Browser menampilkan identitas dari API, mengirim satu payload, lalu menampilkan halaman terima kasih setelah HTTP 201. Tampilan pelanggan tanpa label **Data uji** terverifikasi. Sambungan Supabase tim tetap memerlukan pengujian saat endpoint bersama tersedia.
+
+## Scroll pada perangkat mobile
+
+Pengukuran menggunakan Chrome headless dengan emulasi sentuhan, fixture dine-in, dan build production lokal. Angka adalah tinggi dokumen dikurangi tinggi viewport pada langkah **Pengalaman** sebelum skor diisi.
+
+| Viewport | Sebelum | Sesudah |
+|---|---:|---:|
+| 320 × 640 px | 624 px | 312 px |
+| 390 × 844 px | 398 px | 0 px |
+| 430 × 932 px | 325 px | 0 px |
+
+Pada 320 × 640 px, tombol Lanjutkan terlihat sejak awal. Tes browser juga memastikan rating wajib yang belum diisi mendapat fokus dan terlihat di atas toolbar. Target rating minimal 44 × 44 px tetap lulus pada lima lebar viewport PRD.
 
 ## Screenshot
 
@@ -28,3 +40,4 @@ Smoke test build tanpa fixture juga lulus. Next.js meneruskan GET dan POST ke AP
 - [Tautan tidak tersedia](08-tautan-tidak-tersedia.png)
 - [Retry setelah respons terputus](09-pengiriman-perlu-retry.png)
 - [Tampilan pelanggan 390 px](10-tampilan-pelanggan-390.png) menggunakan simulasi bentuk respons produksi.
+- [Layar awal 320 × 640 px dengan tombol Lanjutkan](11-tombol-mobile-320.png)

@@ -51,7 +51,7 @@ M01 memiliki halaman `/f/[token]`, langkah penilaian, validasi untuk pelanggan, 
 
 Klien memakai `GET /api/v1/public/access-points/{token}` dan `POST /api/v1/public/feedback`. Bentuk respons GET masih draf untuk review M03/M05. Payload POST mengikuti MASTER-PRD §10.3. Rincian integrasi ada di [handoff](../README.md#handoff-integrasi).
 
-P0 preview telah lulus build, lint, typecheck, serta 24 pengujian browser dan kontrak. Build tanpa fixture juga lulus smoke test GET dan POST menuju API simulasi lokal. Definition of Done untuk versi terintegrasi memerlukan verifikasi ulang terhadap endpoint bersama, bukti penulisan dan retry di Supabase, pemeriksaan histori atau inbox M02, serta uji QR/NFC fisik. Status per skenario dan screenshot tersedia di [laporan QA](../evidence/QA.md).
+P0 preview telah lulus build, lint, typecheck, serta 26 pengujian browser dan kontrak. Build tanpa fixture juga lulus smoke test GET dan POST menuju API simulasi lokal. Definition of Done untuk versi terintegrasi memerlukan verifikasi ulang terhadap endpoint bersama, bukti penulisan dan retry di Supabase, pemeriksaan histori atau inbox M02, serta uji QR/NFC fisik. Status per skenario dan screenshot tersedia di [laporan QA](../evidence/QA.md).
 
 ## Catatan keputusan
 
