@@ -1,8 +1,8 @@
 # TapReview Integration Roadmap
 
-**Progress: 44% (4/9).** Gate 05 adalah **Current**. Status ini menetapkan tahap berikutnya untuk review PM. Pelaksanaan Gate 05 belum dimulai.
+**Progress: 56% (5/9).** Gate 06 adalah **Current**. Status ini menetapkan tahap berikutnya untuk review PM. Pelaksanaan Gate 06 belum dimulai.
 
-Dokumen ini adalah single source of truth untuk status dan progres integrasi TapReview. MASTER-PRD tetap menjadi acuan requirement produk. Status awal yang disepakati adalah Gate 01–03 **Completed**, Gate 04 **Current**, Gate 05–09 **Pending**, dengan progres **33% (3/9)**. Bukti PASS Gate 04 menambah satu gate selesai.
+Dokumen ini adalah single source of truth untuk status dan progres integrasi TapReview. MASTER-PRD tetap menjadi acuan requirement produk. Status awal yang disepakati adalah Gate 01–03 **Completed**, Gate 04 **Current**, Gate 05–09 **Pending**, dengan progres **33% (3/9)**. Bukti PASS Gate 04 dan Gate 05 menambah dua gate selesai.
 
 `Progress = round(completed_gates / 9 × 100)`
 
@@ -16,8 +16,8 @@ Hanya gate berstatus **Completed** yang masuk pembilang. Catat hasil aktual dan 
 | 02 | Workspace Recovery & Contract Freeze | Completed | 2026-12-18 WIB, sesuai laporan PASS. |
 | 03 | Supabase Database & Authentication | Completed | Tidak tercatat. Checkpoint verifikasi bertanggal 2026-12-18. |
 | 04 | Module Consolidation | Completed | 2026-12-18, tanggal pencatatan PASS pada commit Gate 04. |
-| 05 | End-to-End Business Integration | Current | — |
-| 06 | Quality Assurance & Security | Pending | — |
+| 05 | End-to-End Business Integration | Completed | 2026-12-18, tanggal commit Gate 05 dengan bukti PASS lokal. |
+| 06 | Quality Assurance & Security | Current | — |
 | 07 | Production Deployment | Pending | — |
 | 08 | Physical NFC & QR Integration | Pending | — |
 | 09 | Final Release & Documentation | Pending | — |
@@ -67,7 +67,7 @@ Acuan utama adalah MASTER-PRD §§7–20 dan §§22–24, PRD Integrasi INT-01�
 - **Acceptance criteria.** Data yang sama terbaca sepanjang alur. Receipt cocok dengan inbox dan agregat. Paket sukses mengubah entitlement, sedangkan pending/gagal/batal mengikuti aturan yang disepakati. Tenant kedua terisolasi. Titik nonaktif dan bisnis suspended menolak feedback baru. Catat cakupan yang benar-benar dijalankan.
 - **Deliverables.** Skenario E2E lintas modul, hasil serta bukti browser/database, dan daftar dependency bisnis yang diselesaikan atau dibawa ke QA.
 - **Dependencies.** Gate 04 PASS, review PM atas handoff, lingkungan uji terisolasi, dan keputusan aturan bisnis yang masih terbuka.
-- **Evidence.** Handoff dan smoke Gate 04 tersedia sebagai baseline. Bukti penerimaan penuh Gate 05 belum tersedia. [Handoff](integration/GATE05_HANDOFF.md) · [Dependency terbuka](integration/KNOWN_ISSUES.md)
+- **Evidence.** PASS untuk integrasi bisnis MVP di Supabase lokal. 11/11 tes persisten dan 29/29 regresi fixture M01 lulus. Commit Gate 05 `5058a4fe46d1ec6c4383eb0f3b455bb7970062a6`. [Laporan Gate 05](integration/GATE05_REPORT.md) · [Bukti E2E dan database](integration/END_TO_END_TEST_RESULTS.md) · [Handoff Gate 06](integration/GATE06_HANDOFF.md)
 
 ## Gate 06 — Quality Assurance & Security
 
@@ -76,7 +76,7 @@ Acuan utama adalah MASTER-PRD §§7–20 dan §§22–24, PRD Integrasi INT-01�
 - **Acceptance criteria.** Pengecekan P0 lulus atau terselesaikan sebelum deployment. Build lokal dapat diulang. Bukti membedakan fixture, Supabase uji, dan batas browser/perangkat. Peninjauan keamanan mencatat risiko tersisa dan pemiliknya.
 - **Deliverables.** Laporan QA/security, matriks hasil uji, bukti regresi dan aksesibilitas, serta daftar isu berprioritas.
 - **Dependencies.** Gate 05 diterima, data sintetis, role uji dan lingkungan yang dapat diulang.
-- **Evidence.** Hasil Gate 04 adalah baseline. Review QA/security Gate 06 masih menunggu. [Baseline pengujian](integration/TEST_RESULTS.md) · [Matriks Auth/RLS](integration/AUTH-RLS-MATRIX.md)
+- **Evidence.** Hasil Gate 04–05 adalah baseline. Review QA/security Gate 06 masih menunggu. [Baseline pengujian E2E](integration/END_TO_END_TEST_RESULTS.md) · [Matriks Auth/RLS](integration/AUTH-RLS-MATRIX.md)
 
 ## Gate 07 — Production Deployment
 
