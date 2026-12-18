@@ -1,4 +1,4 @@
-import { CircleAlert, Star } from "lucide-react";
+import { Check, CircleAlert, Star } from "lucide-react";
 import { ratings, type Rating } from "@/lib/customer/contract";
 
 const descriptions = ["Sangat buruk", "Buruk", "Cukup", "Baik", "Sangat baik"];
@@ -21,11 +21,17 @@ export function RatingField({ name, label, value, onChange, error, large }: {
             <input type="radio" name={name} value={score}
               aria-label={`${score} bintang · ${descriptions[score - 1]}`}
               checked={value === score} onChange={() => onChange(score)} />
-            <span aria-hidden="true"><Star size={large ? 23 : 16} /><small>{score}</small></span>
+            <span aria-hidden="true">
+              {large && <Star className="rating-star" size={25} data-filled={value !== undefined && score <= value} />}
+              {!large && value === score && <Check size={14} strokeWidth={2.5} />}
+              {score}
+            </span>
           </label>
         ))}
       </div>
-      {large && <div className="rating-caption"><span>Sangat buruk</span><span>Sangat baik</span></div>}
+      {large && <p className="rating-caption">
+        {value === undefined ? "Pilih 1–5 bintang" : `${value} dari 5 · ${descriptions[value - 1]}`}
+      </p>}
       {error && <p className="field-error" id={`${name}-error`}><CircleAlert size={15} aria-hidden="true" />{error}</p>}
     </fieldset>
   );

@@ -179,6 +179,8 @@ test("validasi rating dan komentar · fokus, keyboard dan langkah kembali", asyn
   await page.keyboard.press("Space");
   await page.keyboard.press("ArrowRight");
   await expect(overall.getByRole("radio", { name: /^2 bintang/ })).toBeChecked();
+  await expect(overall.getByText("2 dari 5 · Buruk")).toBeVisible();
+  await expect(overall.locator('.rating-star[data-filled="true"]')).toHaveCount(2);
   await goToComment(page);
   const textbox = page.getByRole("textbox", { name: /Kritik dan saran/ });
   await textbox.fill("a".repeat(1001));
@@ -347,9 +349,15 @@ test.describe("sentuhan di Chrome mobile emulation", () => {
       await radio.tap();
       await expect(radio).toBeChecked();
     }
+    await screenshot(page, "13-rating-terpilih-390");
     await page.getByRole("button", { name: "Lanjutkan" }).tap();
     await expect(page.getByRole("heading", { name: "Apa yang Anda pesan?" })).toBeFocused();
-    await expect(page.getByRole("checkbox", { name: /Es Kopi Susu Sela/ })).toBeVisible();
+    const menuChoice = page.getByRole("checkbox", { name: /Es Kopi Susu Sela/ });
+    const menuRating = page.getByRole("group", { name: "Rating Es Kopi Susu Sela" });
+    await expect(menuRating).toHaveCount(0);
+    await menuChoice.tap();
+    await expect(menuChoice).toBeChecked();
+    await expect(menuRating).toBeVisible();
   });
 });
 
@@ -369,6 +377,8 @@ test("mobile 320 × 640 · tombol tetap terlihat dan fokus validasi bebas dari t
   await page.evaluate(() => document.fonts.ready);
   const next = page.getByRole("button", { name: "Lanjutkan" });
   await expect(next).toBeInViewport({ ratio: 1 });
+  const scroll = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
+  expect(scroll).toBeLessThanOrEqual(312);
   mkdirSync(evidence, { recursive: true });
   await page.screenshot({ path: `${evidence}/11-tombol-mobile-320.png`, animations: "disabled" });
 
@@ -383,6 +393,47 @@ test("mobile 320 × 640 · tombol tetap terlihat dan fokus validasi bebas dari t
     return Boolean(toolbarBounds && ratingBounds && ratingBounds.y >= 0 &&
       ratingBounds.y + ratingBounds.height <= toolbarBounds.y);
   }).toBe(true);
+});
+
+test("label panjang · profil, aspek dan menu bebas overflow di semua lebar", async ({ page }) => {
+  const businessName = "Kedai Kopi dan Dapur Komunitas Ruang Sore Yogyakarta";
+  const pointLabel = "Meja dekat jendela di area keluarga lantai dua";
+  const aspectLabel = "Kenyamanan dan aksesibilitas ruang duduk untuk keluarga";
+  const menuName = "Paket Nasi Panggang Ayam Rempah dengan Es Teh Melati";
+  await page.route("**/api/v1/public/access-points/*", async (route) => {
+    const response = await route.fetch();
+    const { data } = await response.json() as { data: CustomerAccess };
+    data.business.name = businessName;
+    data.accessPoint.label = pointLabel;
+    data.aspects[0].label = aspectLabel;
+    data.menus[0].name = menuName;
+    await route.fulfill({ response, json: { data } });
+  });
+
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    await open(page);
+    await expect(page.getByText(businessName, { exact: true })).toBeVisible();
+    await expect(page.getByText(pointLabel, { exact: true })).toBeVisible();
+    await expect(page.locator("html")).toHaveJSProperty("scrollWidth", width);
+
+    const aspect = page.getByRole("group", { name: aspectLabel });
+    const legend = await aspect.locator("legend").boundingBox();
+    const firstRating = await aspect.getByRole("radio", { name: /^1 bintang/ }).boundingBox();
+    if (!legend || !firstRating) throw new Error("Label dan radio aspek harus terlihat.");
+    if (width < 375) expect(legend.y + legend.height).toBeLessThanOrEqual(firstRating.y);
+    else expect(legend.x + legend.width).toBeLessThanOrEqual(firstRating.x);
+
+    await rateExperience(page);
+    await page.getByRole("button", { name: "Lanjutkan" }).click();
+    await page.getByRole("checkbox", { name: new RegExp(menuName) }).check();
+    await page.getByRole("group", { name: `Rating ${menuName}` }).getByRole("radio", { name: /^4 bintang/ }).check();
+    await expect(page.locator("html")).toHaveJSProperty("scrollWidth", width);
+    await page.getByRole("button", { name: "Lanjutkan" }).click();
+    await page.getByRole("textbox", { name: /Kritik dan saran/ }).focus();
+    await expect(page.locator(".form-actions")).toHaveCSS("position", "static");
+    await expect(page.locator("html")).toHaveJSProperty("scrollWidth", width);
+  }
 });
 
 for (const [index, width] of [320, 390, 768, 1024, 1440].entries()) {
@@ -403,6 +454,13 @@ for (const [index, width] of [320, 390, 768, 1024, 1440].entries()) {
     await screenshot(page, `0${index + 1}-pengalaman-${width}`);
     await rateExperience(page);
     await page.getByRole("button", { name: "Lanjutkan" }).click();
+    const menuChoiceSizes = await page.getByRole("checkbox").evaluateAll((choices) =>
+      choices.map((choice) => {
+        const { width, height } = choice.getBoundingClientRect();
+        return { width, height };
+      }),
+    );
+    expect(menuChoiceSizes.every(({ width, height }) => width >= 44 && height >= 44)).toBe(true);
     await page.getByRole("checkbox", { name: /Es Kopi Susu Sela/ }).check();
     const menuRating = page.getByRole("group", { name: "Rating Es Kopi Susu Sela" });
     const menuTargets = await menuRating.getByRole("radio").evaluateAll((nodes) =>

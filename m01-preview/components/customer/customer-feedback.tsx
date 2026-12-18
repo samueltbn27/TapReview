@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import Image from "next/image";
 import {
   ArrowLeft, ArrowRight, ArrowUpRight, Check, CircleAlert, Coffee, Link2Off, LoaderCircle,
-  LockKeyhole, MapPin, Send, ShoppingBag, SmartphoneNfc, Utensils,
+  LockKeyhole, MapPin, Plus, Send, ShoppingBag, SmartphoneNfc, Utensils,
   WifiOff,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -49,7 +49,6 @@ function BrandFrame({ children, fixture }: { children: ReactNode; fixture?: bool
         </div>
       </header>
       <main id="konten" className="customer-main">{children}</main>
-      <footer className="customer-footer">TapReview <span aria-hidden="true">·</span> Tap, Share, Improve.</footer>
     </>
   );
 }
@@ -114,11 +113,11 @@ function BusinessIntro({ point }: { point: CustomerAccess }) {
         <div className="business-copy">
           <p className="business-context">Umpan balik pelanggan</p>
           <p className="business-name">{point.business.name}</p>
-        </div>
-        <div className="visit-meta">
-          <span>{takeaway ? <ShoppingBag size={15} aria-hidden="true" /> : <Utensils size={15} aria-hidden="true" />}
-            {takeaway ? "Bawa pulang" : "Makan di tempat"}</span>
-          <span><MapPin size={15} aria-hidden="true" />{point.accessPoint.label}</span>
+          <div className="visit-meta">
+            <span>{takeaway ? <ShoppingBag size={15} aria-hidden="true" /> : <Utensils size={15} aria-hidden="true" />}
+              {takeaway ? "Bawa pulang" : "Makan di tempat"}</span>
+            <span><MapPin size={15} aria-hidden="true" />{point.accessPoint.label}</span>
+          </div>
         </div>
       </div>
       <div className="aside-note"><LockKeyhole size={17} aria-hidden="true" />
@@ -248,9 +247,9 @@ function FeedbackForm({ token, point }: { token: string; point: CustomerAccess }
           <h1 ref={title} tabIndex={-1}>Terima kasih!</h1>
           <p>Umpan balik Anda telah dikirim ke <strong>{point.business.name}</strong>.</p>
           {reviewLink && <div className="review-option">
-            <h2>Ingin berbagi ulasan publik?</h2>
-            <p>Anda juga bisa menulis ulasan di Google. Langkah ini opsional.</p>
-            <Button variant="outline" asChild>
+            <h2>Ulasan di Google</h2>
+            <p>Jika berkenan, Anda juga bisa menulis ulasan publik di Google.</p>
+            <Button variant="outline" className="review-link" asChild>
               <a href={reviewLink} target="_blank" rel="noopener noreferrer">
                 Buka Google Review <ArrowUpRight size={17} aria-hidden="true" />
                 <span className="sr-only"> (tab baru)</span>
@@ -271,7 +270,7 @@ function FeedbackForm({ token, point }: { token: string; point: CustomerAccess }
             <ol className="steps">
               {steps.map((label, index) => (
                 <li key={label} aria-current={index === step ? "step" : undefined} data-completed={index < step}>
-                  <span className="step-index">{index < step ? <Check size={15} aria-label="Selesai" /> : index + 1}</span>
+                  {index < step && <><Check size={13} aria-hidden="true" /><span className="sr-only">Selesai </span></>}
                   <span>{label}</span>
                 </li>
               ))}
@@ -282,16 +281,13 @@ function FeedbackForm({ token, point }: { token: string; point: CustomerAccess }
               <h1 ref={title} tabIndex={-1}>
                 {step === 0 ? "Bagaimana pengalaman Anda?" : step === 1 ? "Apa yang Anda pesan?" : "Ada saran untuk kami?"}
               </h1>
-              <p>{step === 0 ? "Nilai kunjungan dan pelayanan yang Anda terima."
-                : step === 1 ? "Pilih menu yang Anda coba, lalu beri rating. Anda boleh melewati langkah ini."
-                  : "Ceritakan hal yang Anda sukai atau yang bisa kami perbaiki."}</p>
+              {step === 1 && <p>Pilih dan beri rating pada menu yang Anda coba.</p>}
             </div>
             {step === 0 && <>
               <RatingField large name="overall" label="Rating keseluruhan" value={overall} error={errors.overall}
                 onChange={(value) => { setOverall(value); clearError("overall"); }} />
               {point.aspects.length > 0 && <section className="aspect-section" aria-labelledby="aspects-title">
-                <h2 id="aspects-title">Rincian pengalaman</h2>
-                <p>Beri nilai untuk setiap aspek.</p>
+                <h2 id="aspects-title">Nilai setiap aspek</h2>
                 <div className="aspect-list">
                   {point.aspects.map(({ id, label }) => (
                     <RatingField key={id} name={`aspect-${id}`} label={label} value={aspects[id]} error={errors[`aspect-${id}`]}
@@ -301,28 +297,41 @@ function FeedbackForm({ token, point }: { token: string; point: CustomerAccess }
               </section>}
             </>}
             {step === 1 && (point.menus.length ? (
-              <div className="menu-list">
-                {point.menus.map(({ id, name, category }) => (
-                  <div className="menu-row" key={id}>
-                    <label className="menu-choice">
-                      <input type="checkbox" checked={Object.hasOwn(menus, id)} onChange={(event) => {
-                        const next = { ...menus };
-                        if (event.target.checked) next[id] = null;
-                        else delete next[id];
-                        setMenus(next);
+              <>
+                <fieldset className="menu-picker">
+                  <legend className="sr-only">Menu yang Anda coba</legend>
+                  <div className="menu-choices">
+                    {point.menus.map(({ id, name, category }) => {
+                      const selected = Object.hasOwn(menus, id);
+                      return (
+                        <label className="menu-choice" key={id}>
+                          <input type="checkbox" checked={selected} onChange={(event) => {
+                            const next = { ...menus };
+                            if (event.target.checked) next[id] = null;
+                            else delete next[id];
+                            setMenus(next);
+                            clearError(`menu-${id}`);
+                          }} />
+                          <span className="menu-chip">
+                            <span><strong>{name}</strong>{category && <small>{category}</small>}</span>
+                            {selected ? <Check size={16} aria-hidden="true" /> : <Plus size={16} aria-hidden="true" />}
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </fieldset>
+                {selectedMenus.length > 0 && <section className="menu-ratings" aria-labelledby="menu-ratings-title">
+                  <h2 id="menu-ratings-title">Nilai menu pilihan Anda</h2>
+                  {selectedMenus.map(({ id, name }) => (
+                    <RatingField key={id} name={`menu-${id}`} label={`Rating ${name}`} value={menus[id] ?? undefined}
+                      error={errors[`menu-${id}`]} onChange={(value) => {
+                        setMenus({ ...menus, [id]: value });
                         clearError(`menu-${id}`);
                       }} />
-                      <span><strong>{name}</strong>{category && <small>{category}</small>}</span>
-                    </label>
-                    {Object.hasOwn(menus, id) &&
-                      <RatingField name={`menu-${id}`} label={`Rating ${name}`} value={menus[id] ?? undefined}
-                        error={errors[`menu-${id}`]} onChange={(value) => {
-                          setMenus({ ...menus, [id]: value });
-                          clearError(`menu-${id}`);
-                        }} />}
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </section>}
+              </>
             ) : <p className="empty-menu">Belum ada menu untuk dinilai. Anda bisa melanjutkan ke langkah terakhir.</p>)}
             {step === 2 && <div className="comment-section">
               <label htmlFor="feedback-comment">Kritik dan saran <span>Opsional</span></label>

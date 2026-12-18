@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
-import { accessPointResponse, businessLogoUrl } from "../lib/customer/contract";
+import { accessPointResponse, apiErrorResponse, businessLogoUrl } from "../lib/customer/contract";
 
 const external = Boolean(process.env.TAPREVIEW_CONTRACT_BASE_URL);
 
@@ -36,6 +36,12 @@ for (const { type, setting, mockToken } of activeFixtures) {
     expect(Object.keys(wire.data.business).sort()).toEqual(
       hasLogo ? ["googleReviewUrl", "logoUrl", "name"] : ["googleReviewUrl", "name"],
     );
+    expect(accessPointResponse.safeParse({
+      data: { ...data, business: { ...data.business, googleReviewUrl: null } },
+    }).success).toBe(true);
+    expect(accessPointResponse.safeParse({
+      data: { ...data, business: { name: data.business.name } },
+    }).success).toBe(false);
     if (hasLogo && wire.data.business.logoUrl !== null) {
       expect(typeof wire.data.business.logoUrl).toBe("string");
       expect(businessLogoUrl(data.business.logoUrl)).toBeDefined();
@@ -62,6 +68,7 @@ for (const { name, token } of unavailableFixtures) {
     expect(response.status()).toBe(404);
     expect(response.headers()["cache-control"]).toContain("no-store");
     const body = await response.json();
+    expect(apiErrorResponse.safeParse(body).success).toBe(true);
     expect(Object.keys(body)).toEqual(["error"]);
     expect(Object.keys(body.error).sort()).toEqual(["code", "message"]);
     expect(body.error).toEqual({ code: "NOT_FOUND", message: expect.stringMatching(/\S/) });

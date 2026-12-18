@@ -12,12 +12,12 @@ const menu = z.object({ id: z.uuid(), name: publicLabel, category: z.string().nu
 const uniqueIds = (entries: { id: string }[]) =>
   new Set(entries.map(({ id }) => id.toLowerCase())).size === entries.length;
 
-// Provisional wire shape for GET. Map the agreed response here at integration.
+// Shared public projection for GET. The token in the URL identifies the point.
 export const accessPointResponse = z.object({
   data: z.object({
     business: z.object({
       name: publicLabel,
-      googleReviewUrl: z.string().nullish(),
+      googleReviewUrl: z.string().nullable(),
       logoUrl: z.string().nullish().catch(undefined),
     }),
     accessPoint: z.object({
@@ -30,7 +30,8 @@ export const accessPointResponse = z.object({
   }),
 });
 
-export type CustomerAccess = z.infer<typeof accessPointResponse>["data"];
+export type AccessPointResponse = z.infer<typeof accessPointResponse>;
+export type CustomerAccess = AccessPointResponse["data"];
 
 export const feedbackPayload = z.strictObject({
   accessToken: z.string().min(1).max(256),
@@ -47,7 +48,18 @@ export const feedbackResponse = z.object({
   data: z.object({ feedbackId: z.uuid(), submittedAt: z.iso.datetime({ offset: true }) }),
 });
 
-export type Receipt = z.infer<typeof feedbackResponse>["data"];
+export type FeedbackResponse = z.infer<typeof feedbackResponse>;
+export type Receipt = FeedbackResponse["data"];
+
+export const apiErrorResponse = z.object({
+  error: z.object({
+    code: publicLabel,
+    message: publicLabel,
+    fieldErrors: z.record(z.string(), z.string()).optional(),
+  }),
+});
+
+export type ApiErrorResponse = z.infer<typeof apiErrorResponse>;
 
 function publicHttpsUrl(value: string | null | undefined) {
   if (!value) return undefined;

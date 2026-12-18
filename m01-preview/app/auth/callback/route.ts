@@ -1,0 +1,21 @@
+import { redirect } from "next/navigation";
+import type { NextRequest } from "next/server";
+import { createUserClient } from "@/lib/supabase/server-user";
+import { onboardingSuggestion, onboardMerchant } from "@/lib/auth/merchant";
+
+export async function GET(request: NextRequest) {
+  const code = request.nextUrl.searchParams.get("code");
+  const supabase = await createUserClient();
+  if (supabase && code) {
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+    if (!error && data.user) {
+      const name = onboardingSuggestion(data.user.user_metadata);
+      if (name) {
+        const onboarding = await onboardMerchant(supabase, name);
+        if (onboarding.error) redirect("/dashboard?pesan=gagal");
+      }
+      redirect("/dashboard");
+    }
+  }
+  redirect("/login?pesan=tautan");
+}

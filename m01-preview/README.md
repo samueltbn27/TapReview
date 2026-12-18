@@ -1,6 +1,6 @@
-# TapReview M01
+# TapReview · Workspace integrasi
 
-Preview lokal untuk mengembangkan dan menguji alur umpan balik pelanggan berdasarkan MASTER-PRD v1.0-draft. Repositori tim memiliki README pada baseline `a83c72e`. Struktur, dependensi, dan konfigurasi pada folder ini hanya melayani preview M01.
+Aplikasi integrasi lokal untuk alur merchant dan umpan balik pelanggan berdasarkan MASTER-PRD. Folder ini memuat M01 serta fondasi Supabase, dashboard merchant, dan monitoring admin untuk Gate 03. [Laporan Gate 03](../docs/integration/GATE-03-REPORT.md)
 
 Lihat [PRD M01](docs/PRD-M01.md) untuk scope, kriteria penerimaan, status verifikasi, dan [catatan keputusan teknis](docs/PRD-M01.md#catatan-keputusan).
 
@@ -10,6 +10,15 @@ Gunakan skill `$tapreview-design` untuk menjaga konsistensi visual antarmodul. S
 
 ```sh
 npm ci
+supabase start -x realtime,storage-api,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+npm run dev
+```
+
+Jalankan dari folder ini dengan Docker aktif. Sebelum `npm run dev`, salin `.env.example` ke `.env.local` dan isi nilai lokal dari `supabase status`. Gunakan API port 55321, publishable atau anon key untuk browser, serta secret atau service role key khusus server. Isi `TAPREVIEW_SITE_URL=http://127.0.0.1:3000` agar tautan titik akses mengikuti origin lokal. Biarkan `TAPREVIEW_MOCK=0`. Buka [registrasi merchant](http://127.0.0.1:3000/register) dan buat menu serta titik akses melalui dashboard.
+
+### Fixture lokal M01
+
+```sh
 TAPREVIEW_MOCK=1 npm run dev
 ```
 
@@ -23,7 +32,7 @@ Fixture lokal berisi data fiktif dan form menampilkan label **Data uji**. URL Go
 
 ### Menyambungkan API bersama
 
-Jika modul dipakai sebagai aplikasi terpisah dari API, set `TAPREVIEW_PUBLIC_API_ORIGIN` ketika menjalankan dev atau build. Masukkan origin HTTPS milik backend bersama, atau origin HTTP loopback untuk pengujian lokal. Next.js meneruskan resolve titik akses dan submit ke backend tersebut. Set `TAPREVIEW_MOCK=0` pada server yang memakai API bersama. Jika handler M03 ditambahkan pada aplikasi Next.js yang sama, route asli cukup menggantikan handler fixture.
+Handler persisten berjalan pada origin yang sama secara default. Jika M01 dijalankan terpisah dari backend untuk pengujian kompatibilitas, set `TAPREVIEW_PUBLIC_API_ORIGIN` ketika menjalankan dev atau build. Gunakan origin HTTPS milik backend bersama atau origin HTTP loopback untuk pengujian lokal.
 
 ```sh
 TAPREVIEW_PUBLIC_API_ORIGIN=http://127.0.0.1:3000 npm run build
@@ -40,6 +49,8 @@ npm run test:e2e
 ```
 
 Suite Playwright memakai Google Chrome yang sudah terpasang dan menjalankan build production lokal pada port 3141. Skenario dan hasil assertion ada di `tests/customer.spec.ts`. Screenshot disimpan di `evidence/`.
+
+Untuk suite Supabase persisten, isi juga `TAPREVIEW_TEST_DATABASE_URL` dari DB URL lokal port 55322, lalu jalankan `npm run build && npm run test:persistent`. Suite memakai Chrome dan `psql`, membuat data sintetis, menjalankan aplikasi pada port 3143, serta menguji restart pada port 3144.
 
 ### Cek kontrak GET untuk M03/M05
 
@@ -60,12 +71,12 @@ Mode ini menerima origin loopback, memakai server yang sudah berjalan, dan hanya
 
 ## Handoff integrasi
 
-- **Fondasi M03/M04.** Pindahkan route `app/f/[token]`, `components/customer`, dan klien serta kontrak di `lib/customer` ke struktur proyek tim. Gabungkan gaya customer dan metadata noindex ke layout rute customer. Gunakan komponen shadcn/ui, font, token, dan konfigurasi tooling yang disetujui tim.
+- **Fondasi M03/M04.** Alur M01 dan handler M03 sudah berjalan di aplikasi ini. Gunakan struktur, komponen shadcn/ui, font, dan token yang sama saat membawa UI modul lain.
 - **M03 dan M05.** Tinjau [draf kontrak GET titik akses](#draf-kontrak-get-titik-akses) untuk penguncian bentuk respons dan perilaku token publik.
 - **M03.** POST `/api/v1/public/feedback` menerima payload PRD §10.3. Respons `201` untuk kiriman baru dan `200` untuk retry berisi `{data:{feedbackId,submittedAt}}`. Dalam satu transaksi Supabase, resolve token, verifikasi status dan kepemilikan menu/aspek, lalu tulis feedback, detail, dan snapshot. Gunakan constraint unik per titik akses dan `submissionKey`; payload berbeda dengan kunci yang sama mendapat HTTP 409. Terapkan rate limit yang konsisten di lingkungan serverless. Respons 400/413/422 berarti kiriman ditolak tanpa penulisan; setelah putus koneksi atau 5xx, UI mengulangi payload awal.
 - **M02.** Sediakan profil bisnis, menu aktif, dan konfigurasi aspek tenant. Perubahan profil muncul di M01 ketika pelanggan membuka atau memuat ulang tautan. Dashboard mengonsumsi hasil penyimpanan M03 beserta snapshot nama menu dan label aspek untuk histori. Baseline BR-02/03 memakai semua aspek aktif dan mengizinkan melewati rating menu.
 - **M05.** QR dan NFC membuka URL HTTPS `/f/<token>`. Lakukan uji fisik pada HP dan tag yang tersedia setelah endpoint lokal bersama siap.
-- **M03/M04.** Ganti route handler preview dengan endpoint bersama dan keluarkan file `mock.ts` dari jalur integrasi. Preview menyimpan kiriman dalam satu proses, sehingga data hilang saat proses berhenti dan idempotensi belum diuji lintas instance. Mock aktif hanya dengan `TAPREVIEW_MOCK=1`; environment Vercel tim memakai endpoint asli.
+- **M03/M04.** Endpoint persisten memakai transaksi PostgreSQL dan mempertahankan receipt setelah aplikasi dimulai ulang. Fixture M01 hanya aktif melalui `TAPREVIEW_MOCK=1` di luar Vercel.
 - **M01/M02/M03.** Sepakati allowlist Google Review. Preview menerima HTTPS Google Search `/local/writereview` dan `g.page/<slug>/review`. CUS-09 menunggu kontrak event klik; link opsional CUS-08 tersedia pada semua skor ketika URL valid.
 
 ## Draf kontrak GET titik akses
