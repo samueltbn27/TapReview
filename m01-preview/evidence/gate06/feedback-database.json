@@ -1,0 +1,37 @@
+{
+  "source": "PostgreSQL Supabase lokal, tenant sintetis",
+  "onboarding": {
+    "activePlans": 1,
+    "plan": "free",
+    "payments": 0
+  },
+  "count": 2,
+  "dineIn": 1,
+  "average": 3,
+  "takeaway": 1,
+  "menuRatings": 4,
+  "aspectRatings": 9,
+  "firstReceiptRows": 1,
+  "secondReceiptRows": 1,
+  "menuAggregates": [
+    {
+      "count": 2,
+      "label": "Kopi Perjalanan",
+      "average": 4
+    },
+    {
+      "count": 2,
+      "label": "Roti Perjalanan",
+      "average": 1.5
+    },
+    {
+      "count": 0,
+      "label": "Teh Tanpa Rating",
+      "average": null
+    }
+  ],
+  "emptyPeriod": {
+    "count": 0,
+    "average": null
+  }
+}

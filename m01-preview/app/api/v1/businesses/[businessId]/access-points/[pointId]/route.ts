@@ -11,7 +11,9 @@ export async function PATCH(request: NextRequest, { params }: Context) {
   const access = await authorizeBusiness(businessId);
   if (access.response) return access.response;
 
-  const raw = await readJson(request);
+  const json = await readJson(request);
+  if (json.response) return json.response;
+  const raw = json.data;
   const input = z.strictObject({ active: z.boolean() }).safeParse(raw);
   const details = pointInput.extend({ active: z.boolean() }).strict().safeParse(raw);
   if (z.uuid().safeParse(pointId).success && details.success) {

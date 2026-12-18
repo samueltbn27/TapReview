@@ -24,7 +24,12 @@ export default async function AdminPage() {
         <Panel><p>Belum ada bisnis.</p></Panel>
       ) : (
         <Panel>
-          <div className="overflow-x-auto">
+          <div
+            aria-label="Tabel pantauan bisnis"
+            className="overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-teal-700"
+            role="region"
+            tabIndex={0}
+          >
             <table className="w-full border-collapse text-left text-sm">
               <caption className="sr-only">Ringkasan bisnis TapReview</caption>
               <thead className="border-b border-slate-200 text-slate-700">

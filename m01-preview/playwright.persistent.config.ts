@@ -1,10 +1,8 @@
 import { defineConfig } from "@playwright/test";
 
-const origin = "http://127.0.0.1:3143";
-const supabase = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://invalid.test");
-if (supabase.origin !== "http://127.0.0.1:55321" || !process.env.TAPREVIEW_TEST_DATABASE_URL) {
-  throw new Error("Tes Gate 03 memerlukan stack TapReview lokal pada port 55321 dan URL DB uji lokal.");
-}
+import { appOrigin as origin, localTestTargets } from "./persistent-tests/local-target";
+
+localTestTargets();
 
 export default defineConfig({
   testDir: "./persistent-tests",

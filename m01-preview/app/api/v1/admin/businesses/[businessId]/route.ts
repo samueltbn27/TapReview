@@ -7,7 +7,9 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   const admin = await authorizeAdmin();
   if (admin.response) return admin.response;
   const { businessId } = await params;
-  const input = z.strictObject({ status: z.enum(["active", "suspended"]) }).safeParse(await readJson(request));
+  const json = await readJson(request);
+  if (json.response) return json.response;
+  const input = z.strictObject({ status: z.enum(["active", "suspended"]) }).safeParse(json.data);
   if (!z.uuid().safeParse(businessId).success || !input.success) return responseError(422, "VALIDATION_ERROR", "Periksa status bisnis.");
   const { data, error } = await admin.identity.supabase.rpc("admin_set_business_status", {
     p_business_id: businessId, p_status: input.data.status,

@@ -20,7 +20,9 @@ export async function PATCH(request: NextRequest, { params }: Context) {
   const { businessId } = await params;
   const access = await authorizeBusiness(businessId);
   if (access.response) return access.response;
-  const input = profileInput.safeParse(await readJson(request));
+  const json = await readJson(request);
+  if (json.response) return json.response;
+  const input = profileInput.safeParse(json.data);
   if (!input.success) return responseError(422, "VALIDATION_ERROR", "Periksa profil bisnis.");
   const { name, category, logoUrl, googleReviewUrl } = input.data;
   const { error } = await access.identity.supabase.rpc("update_business_profile", {

@@ -1,6 +1,7 @@
 import "server-only";
 import type { NextRequest } from "next/server";
 import { z } from "zod";
+import { readBoundedJson } from "@/lib/http-json";
 import { getIdentity } from "./identity";
 import { tapreviewOrigin } from "@/lib/supabase/user-config";
 
@@ -17,8 +18,11 @@ export function responseError(status: number, code: string, message: string) {
 
 export function mutationOriginAllowed(request: NextRequest) {
   const origin = request.headers.get("origin");
+  const site = request.headers.get("sec-fetch-site");
+  if (site === "cross-site" || site === "same-site") return false;
   if (origin) return origin === (tapreviewOrigin() ?? request.nextUrl.origin);
-  return [null, "none", "same-origin"].includes(request.headers.get("sec-fetch-site"));
+  return (request.headers.get("content-type") ?? "").split(";")[0]?.trim().toLowerCase() === "application/json"
+    && (site === null || site === "same-origin" || site === "none");
 }
 
 export function responseForRpc(error: { code: string; details: string }) {
@@ -50,12 +54,15 @@ export async function authorizeBusiness(businessId: string) {
   return { identity };
 }
 
-export async function readJson(request: Request): Promise<unknown> {
-  try {
-    return await request.json();
-  } catch {
-    return undefined;
-  }
+export async function readJson(request: Request) {
+  const result = await readBoundedJson(request, 16 * 1024);
+  if (result.kind === "too-large") return {
+    response: responseError(413, "BODY_TOO_LARGE", "Ukuran kiriman terlalu besar."),
+  };
+  if (result.kind === "invalid") return {
+    response: responseError(422, "VALIDATION_ERROR", "Periksa kembali isian Anda."),
+  };
+  return { data: result.data };
 }
 
 export async function authorizeAdmin() {

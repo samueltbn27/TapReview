@@ -10,7 +10,9 @@ export async function PATCH(request: NextRequest, { params }: Context) {
   const access = await authorizeBusiness(businessId);
   if (access.response) return access.response;
 
-  const body = feedbackStatusInput.omit({ feedbackId: true }).strict().safeParse(await readJson(request));
+  const json = await readJson(request);
+  if (json.response) return json.response;
+  const body = feedbackStatusInput.omit({ feedbackId: true }).strict().safeParse(json.data);
   const id = feedbackStatusInput.shape.feedbackId.safeParse(feedbackId);
   if (!body.success || !id.success) {
     return responseError(422, "VALIDATION_ERROR", "ID umpan balik atau status tidak valid.");

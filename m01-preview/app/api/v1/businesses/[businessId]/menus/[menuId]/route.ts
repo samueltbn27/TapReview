@@ -8,7 +8,9 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   const { businessId, menuId } = await params;
   const access = await authorizeBusiness(businessId);
   if (access.response) return access.response;
-  const input = menuInput.extend({ active: z.boolean() }).safeParse(await readJson(request));
+  const json = await readJson(request);
+  if (json.response) return json.response;
+  const input = menuInput.extend({ active: z.boolean() }).safeParse(json.data);
   if (!z.uuid().safeParse(menuId).success || !input.success)
     return responseError(422, "VALIDATION_ERROR", "Periksa menu.");
   const { error } = await access.identity.supabase.rpc("update_menu", {

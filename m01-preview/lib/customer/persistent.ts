@@ -1,6 +1,7 @@
 import "server-only";
 import { createHmac } from "node:crypto";
 import { z } from "zod";
+import { readBoundedJson } from "@/lib/http-json";
 import { createServiceClient } from "@/lib/supabase/service";
 import {
   accessPointResponse, apiErrorResponse, businessLogoUrl, feedbackPayload,
@@ -55,29 +56,6 @@ function failureResponse(status: number, raw: unknown) {
   return Response.json(parsed.data, { status, headers });
 }
 
-async function parseBody(request: Request) {
-  const reader = request.body?.getReader();
-  if (!reader) throw new SyntaxError();
-  const decoder = new TextDecoder();
-  let body = "";
-  let size = 0;
-  try {
-    for (;;) {
-      const chunk = await reader.read();
-      if (chunk.done) break;
-      size += chunk.value.byteLength;
-      if (size > MAX_BODY_BYTES) {
-        await reader.cancel();
-        throw new RangeError();
-      }
-      body += decoder.decode(chunk.value, { stream: true });
-    }
-    return feedbackPayload.safeParse(JSON.parse(body + decoder.decode()));
-  } finally {
-    reader.releaseLock();
-  }
-}
-
 export async function resolvePersistent(token: string) {
   try {
     if (!token || token.length > 256) return unavailable();
@@ -114,14 +92,10 @@ export async function submitPersistent(request: Request) {
     if (!service) return databaseUnavailable();
     const limited = await checkLimit(service, "submit");
     if (limited) return limited;
-    let parsed;
-    try {
-      parsed = await parseBody(request);
-    } catch (cause) {
-      return cause instanceof RangeError
-        ? error(413, "BODY_TOO_LARGE", "Ukuran kiriman terlalu besar.")
-        : error(422, "VALIDATION_ERROR", "Periksa isian umpan balik.");
-    }
+    const input = await readBoundedJson(request, MAX_BODY_BYTES);
+    if (input.kind === "too-large") return error(413, "BODY_TOO_LARGE", "Ukuran kiriman terlalu besar.");
+    if (input.kind !== "ok") return error(422, "VALIDATION_ERROR", "Periksa isian umpan balik.");
+    const parsed = feedbackPayload.safeParse(input.data);
     if (!parsed.success) return error(422, "VALIDATION_ERROR", "Periksa isian umpan balik.");
     const pointLimit = await checkLimit(service, "submit", parsed.data.accessToken);
     if (pointLimit) return pointLimit;

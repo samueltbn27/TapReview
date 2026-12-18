@@ -11,6 +11,7 @@ export function tapreviewOrigin(): string | undefined {
   try {
     const url = new URL(value);
     const isLoopback = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+    if (process.env.VERCEL_ENV && isLoopback) return undefined;
     if ((url.protocol === "https:" || (url.protocol === "http:" && isLoopback)) &&
       url.href === new URL("/", url.origin).href) return url.origin;
   } catch {

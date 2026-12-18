@@ -1,15 +1,12 @@
-import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { createClient } from "@supabase/supabase-js";
 import { feedbackPayload, type CustomerAccess } from "../lib/customer/contract";
 
-export const origin = "http://127.0.0.1:3143";
-const supabase = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://invalid.test");
-const database = new URL(process.env.TAPREVIEW_TEST_DATABASE_URL ?? "postgres://invalid.test");
-assert.equal(supabase.origin, "http://127.0.0.1:55321");
-assert.equal(database.hostname, "127.0.0.1");
-assert.equal(database.port, "55322");
+import { appOrigin, localTestTargets } from "./local-target";
+
+export const origin = appOrigin;
+const { supabase, database } = localTestTargets();
 const options = { auth: { persistSession: false, autoRefreshToken: false } };
 
 export const service = () => createClient(supabase.origin, process.env.SUPABASE_SECRET_KEY!, options);

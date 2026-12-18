@@ -20,7 +20,9 @@ export async function POST(request: NextRequest, { params }: Context) {
   const access = await authorizeBusiness(businessId);
   if (access.response) return access.response;
 
-  const input = menuInput.extend({ category: menuInput.shape.category.nullish() }).safeParse(await readJson(request));
+  const json = await readJson(request);
+  if (json.response) return json.response;
+  const input = menuInput.extend({ category: menuInput.shape.category.nullish() }).safeParse(json.data);
   if (!input.success) return responseError(422, "VALIDATION_ERROR", "Periksa nama dan kategori menu.");
 
   const { data, error } = await access.identity.supabase.rpc("create_menu", {

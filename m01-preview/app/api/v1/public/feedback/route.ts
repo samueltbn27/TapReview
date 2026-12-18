@@ -1,7 +1,10 @@
-import { mockSubmit } from "@/lib/customer/mock";
+import { customerFixturesEnabled } from "@/lib/customer/fixture-mode";
 import { submitPersistent } from "@/lib/customer/persistent";
 
-export function POST(request: Request) {
-  if (process.env.TAPREVIEW_MOCK === "1" && !process.env.VERCEL_ENV) return mockSubmit(request);
+export async function POST(request: Request) {
+  if (customerFixturesEnabled()) {
+    const { mockSubmit } = await import("@/lib/customer/mock");
+    return mockSubmit(request);
+  }
   return submitPersistent(request);
 }

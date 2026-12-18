@@ -1,3 +1,4 @@
+import { tapreviewOrigin } from "@/lib/supabase/user-config";
 import type { PlanId } from "@/config/plans";
 
 export const site = {
@@ -13,18 +14,8 @@ export const site = {
 };
 
 export function getSiteUrl() {
-  const configured = process.env.TAPREVIEW_SITE_URL?.trim();
-
-  if (!configured) return undefined;
-
-  try {
-    const url = new URL(configured);
-    if (url.protocol === "https:" || url.protocol === "http:") return new URL(url.origin);
-  } catch {
-    return undefined;
-  }
-
-  return undefined;
+  const origin = tapreviewOrigin();
+  return origin ? new URL(origin) : undefined;
 }
 
 export function getContactHref() {
