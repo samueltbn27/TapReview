@@ -1,8 +1,8 @@
 # TapReview Integration Roadmap
 
-**Progress: 56% (5/9).** Gate 06 adalah **Current**. Status ini menetapkan tahap berikutnya untuk review PM. Pelaksanaan Gate 06 belum dimulai.
+**Progres 67% (6/9).** Gate 06 lulus untuk cakupan lokal. PM menyetujui Gate 05.1 dan Gate 06. Gate 07 adalah **Current**, dengan persetujuan manual untuk setiap tindakan remote yang diwajibkan MASTER-PRD.
 
-Dokumen ini adalah single source of truth untuk status dan progres integrasi TapReview. MASTER-PRD tetap menjadi acuan requirement produk. Status awal yang disepakati adalah Gate 01–03 **Completed**, Gate 04 **Current**, Gate 05–09 **Pending**, dengan progres **33% (3/9)**. Bukti PASS Gate 04 dan Gate 05 menambah dua gate selesai.
+Dokumen ini adalah single source of truth untuk status dan progres integrasi TapReview. MASTER-PRD tetap menjadi acuan requirement produk. Status awal yang disepakati adalah Gate 01–03 **Completed**, Gate 04 **Current**, Gate 05–09 **Pending**, dengan progres **33% (3/9)**. Gate 05.1 merupakan checkpoint tambahan yang tidak masuk perhitungan.
 
 `Progress = round(completed_gates / 9 × 100)`
 
@@ -17,8 +17,8 @@ Hanya gate berstatus **Completed** yang masuk pembilang. Catat hasil aktual dan 
 | 03 | Supabase Database & Authentication | Completed | Tidak tercatat. Checkpoint verifikasi bertanggal 2026-12-18. |
 | 04 | Module Consolidation | Completed | 2026-12-18, tanggal pencatatan PASS pada commit Gate 04. |
 | 05 | End-to-End Business Integration | Completed | 2026-12-18, tanggal commit Gate 05 dengan bukti PASS lokal. |
-| 06 | Quality Assurance & Security | Current | — |
-| 07 | Production Deployment | Pending | — |
+| 06 | Quality Assurance & Security | Completed | 2026-12-18 WIB, sesuai laporan dan bukti PASS lokal. |
+| 07 | Production Deployment | Current | — |
 | 08 | Physical NFC & QR Integration | Pending | — |
 | 09 | Final Release & Documentation | Pending | — |
 
@@ -76,7 +76,7 @@ Acuan utama adalah MASTER-PRD §§7–20 dan §§22–24, PRD Integrasi INT-01�
 - **Acceptance criteria.** Pengecekan P0 lulus atau terselesaikan sebelum deployment. Build lokal dapat diulang. Bukti membedakan fixture, Supabase uji, dan batas browser/perangkat. Peninjauan keamanan mencatat risiko tersisa dan pemiliknya.
 - **Deliverables.** Laporan QA/security, matriks hasil uji, bukti regresi dan aksesibilitas, serta daftar isu berprioritas.
 - **Dependencies.** Gate 05 diterima, data sintetis, role uji dan lingkungan yang dapat diulang.
-- **Evidence.** Hasil Gate 04–05 adalah baseline. Review QA/security Gate 06 masih menunggu. [Baseline pengujian E2E](integration/END_TO_END_TEST_RESULTS.md) · [Matriks Auth/RLS](integration/AUTH-RLS-MATRIX.md)
+- **Evidence.** PASS lokal. M04 tersinkron, 18/18 tes persisten, 29/29 fixture, 3/3 unit, clean migration, QR software decoding dan production build/start lulus. Semgrep, Gitleaks dan npm audit tidak menemukan blocker. Commit integrasi M04 `2e8e975` dan commit Gate 06 `2b81f0a`. [Checkpoint M04](integration/GATE05_1_M04_SYNC_REPORT.md) · [Laporan Gate 06](integration/GATE06_REPORT.md) · [Hasil uji](integration/RELEASE_TEST_RESULTS.md) · [Audit keamanan](integration/SECURITY_AUDIT_REPORT.md)
 
 ## Gate 07 — Production Deployment
 
@@ -85,7 +85,7 @@ Acuan utama adalah MASTER-PRD §§7–20 dan §§22–24, PRD Integrasi INT-01�
 - **Acceptance criteria.** PM mengotorisasi deployment. HTTPS, route publik, login/redirect, akses privat, database persisten, dan receipt berfungsi pada environment yang ditetapkan. Bukti deployment dan smoke dapat ditelusuri ke commit dan environment. Prosedur rollback tercatat.
 - **Deliverables.** URL dan commit deployment, catatan migrasi, panduan environment, hasil smoke, dan runbook rollback.
 - **Dependencies.** Gate 06 diterima, akses yang disetujui ke Supabase/Vercel, domain, dan persetujuan migrasi/deployment.
-- **Evidence.** Belum ada bukti deployment produksi di laporan gate yang tersedia. [Arsitektur dan environment](integration/ARCHITECTURE-BASELINE.md)
+- **Evidence.** Build produksi dan smoke lokal terbukti pada Gate 06. Bukti Cloud dan HTTPS publik menjadi syarat penyelesaian Gate 07. [Runbook deployment](integration/DEPLOYMENT_RUNBOOK.md) · [Handoff Gate 07](integration/GATE07_HANDOFF.md)
 
 ## Gate 08 — Physical NFC & QR Integration
 
