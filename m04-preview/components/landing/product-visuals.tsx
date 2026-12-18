@@ -38,9 +38,9 @@ export function FeedbackPhone() {
   );
 }
 
-export function RatingChart({ compact = false }: { compact?: boolean }) {
+function RatingChart() {
   return (
-    <div className={compact ? "rating-chart chart-compact" : "rating-chart"} aria-hidden="true">
+    <div className="rating-chart" aria-hidden="true">
       {days.map((day, index) => (
         <div className="chart-column" key={day}>
           <div className="chart-bars">
@@ -50,16 +50,6 @@ export function RatingChart({ compact = false }: { compact?: boolean }) {
           <span className="chart-day">{day}</span>
         </div>
       ))}
-    </div>
-  );
-}
-
-export function MiniDashboard() {
-  return (
-    <div className="mini-dashboard" aria-hidden="true">
-      <span className="mini-label"><ChartNoAxesCombined /> Analitik Bisnis</span>
-      <div className="mini-score"><strong>4,8</strong><Star /><small>Rating rata-rata</small></div>
-      <RatingChart compact />
     </div>
   );
 }

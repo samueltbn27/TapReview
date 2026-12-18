@@ -1,6 +1,6 @@
 import { Info } from "lucide-react";
+import Image from "next/image";
 import { formatRupiah, hardware } from "@/data/marketing";
-import { AccessDevice } from "@/components/landing/product-visuals";
 import { SectionHeading } from "@/components/landing/section-heading";
 
 export function Hardware() {
@@ -11,7 +11,14 @@ export function Hardware() {
         <div className="hardware-grid">
           {hardware.map((product) => (
             <article className="hardware-card" key={product.name}>
-              <div className={`hardware-visual hardware-${product.art}`}><AccessDevice kind={product.art} /></div>
+              <Image
+                className="hardware-image"
+                src={`/hardware/${product.image}`}
+                alt={product.alt}
+                width={1536}
+                height={1024}
+                sizes="(min-width: 1248px) 286px, (min-width: 1024px) 25vw, 50vw"
+              />
               <div className="hardware-copy">
                 <h3>{product.name}</h3>
                 <p>{product.description}</p>

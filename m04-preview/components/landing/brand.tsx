@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { AudioLines } from "lucide-react";
+import type { MouseEventHandler } from "react";
 import { site } from "@/config/site";
 
-export function Brand({ href = "/#beranda" }: { href?: string }) {
+export function Brand({ href = "/#beranda", onClick }: { href?: string; onClick?: MouseEventHandler<HTMLAnchorElement> }) {
   return (
-    <Link href={href} className="brand" aria-label="TapReview — Beranda">
+    <Link href={href} className="brand" aria-label="TapReview - Beranda" onClick={onClick}>
       <span className="brand-symbol"><AudioLines size={21} strokeWidth={2.5} aria-hidden="true" /></span>
       <span>{site.name}</span>
     </Link>

@@ -1,36 +1,36 @@
-import { ArrowUpRight, CirclePlay, Nfc, QrCode, Smartphone } from "lucide-react";
-import { planCheckoutHref, site } from "@/config/site";
+import { ChartNoAxesCombined, CirclePlay, MessageSquareText, ScanLine } from "lucide-react";
+import { planCheckoutHref } from "@/config/site";
 import { Action } from "@/components/landing/action";
-import { AccessDevice, FeedbackPhone, MiniDashboard } from "@/components/landing/product-visuals";
 
 export function Hero() {
   return (
     <section className="hero" id="beranda" aria-labelledby="hero-title" tabIndex={-1}>
       <div className="container-shell hero-grid">
         <div className="hero-copy">
-          <p className="hero-tag"><span />{site.tagline}</p>
-          <h1 id="hero-title">Ubah Feedback Pelanggan Menjadi <span>Pertumbuhan Bisnis.</span></h1>
-          <p className="hero-description">TapReview membantu bisnis mengumpulkan dan menganalisis feedback pelanggan melalui teknologi NFC dan QR Code secara praktis, cepat, dan terintegrasi.</p>
+          <p className="eyebrow">Untuk kafe, restoran, dan UMKM</p>
+          <h1 id="hero-title">Kumpulkan feedback pelanggan <span>lewat NFC dan QR.</span></h1>
+          <p className="hero-description">Pelanggan memberi rating dan saran dari browser. Kamu bisa melihat masukan mereka dan tahu apa yang perlu diperbaiki.</p>
           <div className="hero-actions">
-            <Action href={planCheckoutHref("free")} arrow>Mulai Gratis</Action>
-            <Action href="#demo" variant="outline"><CirclePlay size={19} aria-hidden="true" /> Lihat Demo</Action>
+            <Action href="#demo"><CirclePlay size={19} aria-hidden="true" /> Lihat Demo</Action>
+            <Action href={planCheckoutHref("free")} variant="outline" arrow>Mulai Gratis</Action>
           </div>
-          <ul className="hero-benefits">
-            <li><Nfc /> Tap NFC</li>
-            <li><QrCode /> Scan QR Code</li>
-            <li><Smartphone /> Tanpa instal aplikasi</li>
-          </ul>
         </div>
-        <figure className="hero-figure">
-          <div className="hero-art" role="img" aria-label="Ilustrasi NFC Table Stand dengan QR Code, smartphone dengan halaman feedback, dan cuplikan dashboard berisi rating contoh 4,8.">
-            <span className="art-ring art-ring-one" aria-hidden="true" />
-            <span className="art-ring art-ring-two" aria-hidden="true" />
-            <span className="art-dots" aria-hidden="true" />
-            <div className="hero-stand"><AccessDevice kind="stand" /></div>
-            <div className="hero-phone"><FeedbackPhone /></div>
-            <div className="hero-chart"><MiniDashboard /></div>
-          </div>
-          <figcaption><ArrowUpRight size={14} aria-hidden="true" /> Ilustrasi produk dan data demo</figcaption>
+        <figure className="hero-flow">
+          <figcaption>Dari meja ke dashboard</figcaption>
+          <ol className="hero-flow-list">
+            <li>
+              <span className="hero-flow-icon"><ScanLine size={22} aria-hidden="true" /></span>
+              <div><strong>Tap atau scan</strong><p>Temukan NFC atau QR di meja, kasir, atau kemasan.</p></div>
+            </li>
+            <li>
+              <span className="hero-flow-icon"><MessageSquareText size={22} aria-hidden="true" /></span>
+              <div><strong>Kirim feedback</strong><p>Beri rating dan saran tanpa menginstal aplikasi.</p></div>
+            </li>
+            <li>
+              <span className="hero-flow-icon"><ChartNoAxesCombined size={22} aria-hidden="true" /></span>
+              <div><strong>Tinjau hasil</strong><p>Lihat tren rating dan masukan di dashboard bisnis.</p></div>
+            </li>
+          </ol>
         </figure>
       </div>
     </section>

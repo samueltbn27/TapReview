@@ -54,19 +54,19 @@ export default function LandingPage() {
     <>
       <a className="skip-link" href="#konten">Lewati ke konten</a>
       <Navbar login={accessHref("masuk")} startFree={planCheckoutHref("free")} />
-      <main id="konten" tabIndex={-1}>
+      <main className="landing-page" id="konten" tabIndex={-1}>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
         <Hero />
+        <ProductShowcase />
+        <HowItWorks />
+        <Features />
         <Problems />
         <About />
-        <Features />
-        <HowItWorks />
-        <ProductShowcase />
+        <Advantages />
         <TargetMarket />
         <Hardware />
         <Services />
         <Pricing />
-        <Advantages />
         <Faq />
         <FinalCta />
       </main>

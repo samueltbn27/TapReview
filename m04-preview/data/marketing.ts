@@ -1,14 +1,15 @@
 import { planCatalog, plans } from "@/config/plans";
 
-export const navigation = [
-  { label: "Beranda", id: "beranda" },
+export const productNavigation = [
   { label: "Lihat Demo", id: "demo" },
   { label: "Fitur", id: "fitur" },
   { label: "Cara Kerja", id: "cara-kerja" },
   { label: "Perangkat NFC", id: "produk" },
+] as const;
+
+export const navigation = [
   { label: "Layanan", id: "layanan" },
   { label: "Harga", id: "harga" },
-  { label: "FAQ", id: "faq" },
 ] as const;
 
 export const problems = [
@@ -49,10 +50,10 @@ export const markets = [
 ] as const;
 
 export const hardware = [
-  { name: "NFC Table Stand", description: "NFC dan QR Code untuk titik feedback di meja pelanggan.", price: 99000, art: "stand" },
-  { name: "NFC Card", description: "Kartu ringkas untuk area kasir atau titik feedback yang fleksibel.", price: 39000, art: "card" },
-  { name: "NFC Sticker", description: "Stiker NFC untuk permukaan yang sesuai di area usaha.", price: 19000, art: "sticker" },
-  { name: "Custom NFC Kit", description: "Paket NFC dengan desain yang disesuaikan dengan identitas bisnis.", price: 149000, art: "kit", startsAt: true },
+  { name: "NFC Table Stand", description: "NFC dan QR Code untuk titik feedback di meja pelanggan.", price: 99000, image: "nfc-table-stand.webp", alt: "Dudukan meja TapReview berwarna hijau teal dengan QR Code" },
+  { name: "NFC Card", description: "Kartu ringkas untuk area kasir atau titik feedback yang fleksibel.", price: 39000, image: "nfc-card.webp", alt: "Kartu TapReview berwarna hijau teal dengan simbol NFC dan QR Code" },
+  { name: "NFC Sticker", description: "Stiker NFC untuk permukaan yang sesuai di area usaha.", price: 19000, image: "nfc-sticker.webp", alt: "Stiker bundar TapReview berwarna mint dengan simbol NFC dan QR Code" },
+  { name: "Custom NFC Kit", description: "Paket NFC dengan desain yang disesuaikan dengan identitas bisnis.", price: 149000, image: "custom-nfc-kit.webp", alt: "Paket TapReview berisi dudukan meja, kartu, dan dua stiker NFC", startsAt: true },
 ] as const;
 
 export const services = [
