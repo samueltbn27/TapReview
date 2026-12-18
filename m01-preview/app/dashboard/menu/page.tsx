@@ -1,4 +1,4 @@
-import { addMenu } from "../actions";
+import { addMenu, saveMenu } from "../actions";
 import { inputClass } from "@/components/business/auth-form";
 import { MutationNotice, Panel } from "@/components/business/panel";
 import { Button } from "@/components/ui/button";
@@ -36,6 +36,16 @@ export default async function MenuPage({ searchParams }: { searchParams: Promise
             {data.map((menu) => <li key={menu.id} className="py-2">
               <p className="break-words font-medium">{menu.name}</p>
               <p className="text-sm text-slate-600">{menu.category ?? "Tanpa kategori"} · {menu.active ? "Aktif" : "Diarsipkan"}</p>
+              <details className="mt-2 text-sm">
+                <summary className="cursor-pointer font-medium text-teal-800">Ubah menu</summary>
+                <form action={saveMenu} className="mt-2 grid max-w-md gap-2">
+                  <input type="hidden" name="menuId" value={menu.id} />
+                  <label>Nama menu<input className={inputClass} name="name" defaultValue={menu.name} required maxLength={100} /></label>
+                  <label>Kategori<input className={inputClass} name="category" defaultValue={menu.category ?? ""} maxLength={80} /></label>
+                  <label className="flex items-center gap-2"><input type="checkbox" name="active" defaultChecked={menu.active} /> Tampilkan pada formulir</label>
+                  <Button type="submit" variant="outline" className="w-fit">Simpan menu</Button>
+                </form>
+              </details>
             </li>)}
           </ul>
         )}

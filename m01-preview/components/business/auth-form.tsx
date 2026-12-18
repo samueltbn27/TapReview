@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SmartphoneNfc } from "lucide-react";
+import { authDestination } from "@/lib/subscription/selection";
 import { Button } from "@/components/ui/button";
 
 export const inputClass = "w-full min-h-11 rounded-xl border border-slate-300 bg-white px-3 text-base outline-offset-2 focus-visible:outline-2 focus-visible:outline-teal-700";
@@ -15,10 +16,11 @@ const notices: Record<string, string> = {
 };
 
 export function AuthForm({
-  mode, notice, action,
+  mode, notice, action, plan,
 }: {
   mode: "login" | "register";
   notice?: string;
+  plan?: "pro" | "business";
   action: (formData: FormData) => Promise<void>;
 }) {
   const registering = mode === "register";
@@ -33,6 +35,7 @@ export function AuthForm({
         <h1 className="text-2xl font-bold">{registering ? "Daftar bisnis" : "Masuk ke TapReview"}</h1>
         {message && <p role="status" className="rounded-xl bg-teal-50 p-3 text-sm text-teal-900">{message}</p>}
         <form action={action} className="space-y-4">
+          {plan && <input name="plan" type="hidden" value={plan} />}
           {registering && (
             <label className="block space-y-1 text-sm font-medium">
               <span>Nama bisnis</span>
@@ -53,7 +56,7 @@ export function AuthForm({
         </form>
         <p className="text-sm text-slate-700">
           {registering ? "Sudah memiliki akun? " : "Belum memiliki akun? "}
-          <Link className="font-semibold text-teal-800 underline" href={registering ? "/login" : "/register"}>
+          <Link className="font-semibold text-teal-800 underline" href={authDestination(registering ? "/login" : "/register", plan)}>
             {registering ? "Masuk" : "Daftar bisnis"}
           </Link>
         </p>

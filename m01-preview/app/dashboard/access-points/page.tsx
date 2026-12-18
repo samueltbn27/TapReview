@@ -1,4 +1,5 @@
-import { addAccessPoint } from "../actions";
+import { addAccessPoint, saveAccessPoint } from "../actions";
+import { QrDialog } from "@/components/access-points/qr-dialog";
 import { inputClass } from "@/components/business/auth-form";
 import { MutationNotice, Panel } from "@/components/business/panel";
 import { Button } from "@/components/ui/button";
@@ -45,8 +46,23 @@ export default async function AccessPointsPage({ searchParams }: { searchParams:
                 <p className="text-sm text-slate-600">{point.visit_type === "dine_in" ? "Makan di tempat" : "Bawa pulang"} · {point.active ? "Aktif" : "Nonaktif"}</p>
               </div>
               {point.active && business.status === "active" && (
-                <a className="text-sm font-semibold text-teal-800 underline" href={pointUrl(point.public_token)}>Buka formulir {point.label}</a>
+                <div className="flex flex-wrap items-center gap-2">
+                  <a className="text-sm font-semibold text-teal-800 underline" href={pointUrl(point.public_token)}>Buka formulir {point.label}</a>
+                  {pointUrl(point.public_token).startsWith("http") && <QrDialog id={point.id} label={point.label} business={business.name} url={pointUrl(point.public_token)} />}
+                </div>
               )}
+              <details className="w-full text-sm">
+                <summary className="cursor-pointer font-medium text-teal-800">Ubah titik akses</summary>
+                <form action={saveAccessPoint} className="mt-2 grid max-w-md gap-2">
+                  <input type="hidden" name="pointId" value={point.id} />
+                  <label>Label titik<input name="label" className={inputClass} defaultValue={point.label} required maxLength={80} /></label>
+                  <label>Tipe kunjungan<select name="visitType" className={inputClass} defaultValue={point.visit_type}>
+                    <option value="dine_in">Makan di tempat</option><option value="takeaway">Bawa pulang</option>
+                  </select></label>
+                  <label className="flex items-center gap-2"><input type="checkbox" name="active" defaultChecked={point.active} /> Titik aktif</label>
+                  <Button type="submit" variant="outline" className="w-fit">Simpan titik</Button>
+                </form>
+              </details>
             </li>)}
           </ul>
         )}

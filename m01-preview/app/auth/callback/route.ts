@@ -1,3 +1,4 @@
+import { merchantDestination } from "@/lib/subscription/selection";
 import { redirect } from "next/navigation";
 import type { NextRequest } from "next/server";
 import { createUserClient } from "@/lib/supabase/server-user";
@@ -14,7 +15,7 @@ export async function GET(request: NextRequest) {
         const onboarding = await onboardMerchant(supabase, name);
         if (onboarding.error) redirect("/dashboard?pesan=gagal");
       }
-      redirect("/dashboard");
+      redirect(merchantDestination(request.nextUrl.searchParams.get("plan")));
     }
   }
   redirect("/login?pesan=tautan");

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AnalyticsOverview } from "@/components/business/analytics-cards";
 import { completeOnboarding } from "./actions";
 import { inputClass } from "@/components/business/auth-form";
 import { MutationNotice, Panel } from "@/components/business/panel";
@@ -26,6 +27,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     );
   }
 
+  const { data: analytics } = await owner.supabase.rpc("business_analytics", { p_business_id: owner.business.id });
   const entitlement = await readEntitlement(owner.supabase, owner.business.id);
   return (
     <div className="space-y-4">
@@ -38,6 +40,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           <div><dt className="text-sm text-slate-600">Titik akses aktif</dt><dd className="text-lg font-semibold">{entitlement.activePoints} dari {entitlement.limit}</dd></div>
         </dl>
       </Panel>
+      {analytics && <AnalyticsOverview analytics={analytics} />}
       <div className="flex flex-wrap gap-3">
         <Button asChild><Link href="/dashboard/menu">Kelola menu</Link></Button>
         <Button asChild variant="outline"><Link href="/dashboard/access-points">Kelola titik akses</Link></Button>

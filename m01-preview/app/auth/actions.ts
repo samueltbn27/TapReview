@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { createUserClient } from "@/lib/supabase/server-user";
 import { tapreviewOrigin } from "@/lib/supabase/user-config";
 import { businessName, credentials } from "@/lib/auth/forms";
+import { authDestination, merchantDestination, paidPlan } from "@/lib/subscription/selection";
 import { onboardMerchant } from "@/lib/auth/merchant";
 
 function readCredentials(formData: FormData) {
@@ -15,38 +16,42 @@ function readCredentials(formData: FormData) {
 }
 
 export async function login(formData: FormData) {
+  const plan = paidPlan(formData.get("plan"));
   const parsed = readCredentials(formData);
-  if (!parsed.success) redirect("/login?pesan=format");
+  if (!parsed.success) redirect(authDestination("/login", plan, "format"));
   const supabase = await createUserClient();
-  if (!supabase) redirect("/login?pesan=layanan");
+  if (!supabase) redirect(authDestination("/login", plan, "layanan"));
 
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
-  if (error) redirect("/login?pesan=masuk");
+  if (error) redirect(authDestination("/login", plan, "masuk"));
 
-  redirect("/dashboard");
+  redirect(merchantDestination(plan));
 }
 
 export async function register(formData: FormData) {
+  const plan = paidPlan(formData.get("plan"));
   const parsed = readCredentials(formData);
   const name = businessName.safeParse(formData.get("businessName"));
-  if (!parsed.success || !name.success) redirect("/register?pesan=format");
+  if (!parsed.success || !name.success) redirect(authDestination("/register", plan, "format"));
   const supabase = await createUserClient();
-  if (!supabase) redirect("/register?pesan=layanan");
+  if (!supabase) redirect(authDestination("/register", plan, "layanan"));
 
   const suppliedOrigin = tapreviewOrigin();
+  const callback = suppliedOrigin ? new URL("/auth/callback", suppliedOrigin) : null;
+  if (callback && plan) callback.searchParams.set("plan", plan);
   const { data, error } = await supabase.auth.signUp({
     ...parsed.data,
     options: {
       data: { proposed_business_name: name.data },
-      ...(suppliedOrigin ? { emailRedirectTo: new URL("/auth/callback", suppliedOrigin).href } : {}),
+      ...(callback ? { emailRedirectTo: callback.href } : {}),
     },
   });
-  if (error) redirect("/register?pesan=daftar");
-  if (!data.session) redirect("/login?pesan=verifikasi");
+  if (error) redirect(authDestination("/register", plan, "daftar"));
+  if (!data.session) redirect(authDestination("/login", plan, "verifikasi"));
 
   const onboarding = await onboardMerchant(supabase, name.data);
   if (onboarding.error) redirect("/dashboard?pesan=gagal");
-  redirect("/dashboard");
+  redirect(merchantDestination(plan));
 }
 
 export async function logout() {

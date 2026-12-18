@@ -660,3 +660,10 @@ h1[tabindex]:focus-visible {
   .business-card { padding: 25px; }
   .feedback-form { padding: 30px; }
 }
+
+@media print {
+  body:has(dialog[open] .print-area) * { visibility: hidden; }
+  dialog[open]:has(.print-area) { display: contents; }
+  dialog[open] .print-area, dialog[open] .print-area * { visibility: visible; }
+  dialog[open] .print-area { position: fixed; inset: 0 auto auto 0; border: 0; }
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Image from "next/image";
 import {
   ArrowLeft, ArrowRight, ArrowUpRight, Check, CircleAlert, Coffee, Link2Off, LoaderCircle,
@@ -143,6 +143,12 @@ function FeedbackForm({ token, point }: { token: string; point: CustomerAccess }
   const snapshot = useRef<FeedbackPayload | null>(null);
   const form = useRef<HTMLFormElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
+  const focusHeading = useRef(false);
+  useLayoutEffect(() => {
+    if (!focusHeading.current) return;
+    focusHeading.current = false;
+    title.current?.focus();
+  }, [step, success]);
   const selectedMenus = point.menus.filter(({ id }) => Object.hasOwn(menus, id));
   const commentLength = comment.trim().length;
 
@@ -158,8 +164,8 @@ function FeedbackForm({ token, point }: { token: string; point: CustomerAccess }
   function changeStep(next: number) {
     setErrors({});
     setNotice("");
+    focusHeading.current = true;
     setStep(next);
-    requestAnimationFrame(() => title.current?.focus());
   }
 
   function validateStep() {
@@ -214,8 +220,8 @@ function FeedbackForm({ token, point }: { token: string; point: CustomerAccess }
         comment: comment.trim() || undefined,
       };
       await submitFeedback(snapshot.current);
+      focusHeading.current = true;
       setSuccess(true);
-      requestAnimationFrame(() => title.current?.focus());
     } catch (error) {
       if (error instanceof CustomerApiError && [400, 413, 422].includes(error.status)) {
         snapshot.current = null;

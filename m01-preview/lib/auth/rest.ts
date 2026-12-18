@@ -57,3 +57,10 @@ export async function readJson(request: Request): Promise<unknown> {
     return undefined;
   }
 }
+
+export async function authorizeAdmin() {
+  const identity = await getIdentity();
+  if (!identity) return { response: responseError(401, "AUTH_REQUIRED", "Silakan masuk terlebih dahulu.") };
+  if (identity.role !== "super_admin") return { response: responseError(403, "FORBIDDEN", "Akses tidak diizinkan.") };
+  return { identity };
+}

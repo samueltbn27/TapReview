@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { LayoutDashboard, LogOut, MessageSquare, SmartphoneNfc, Utensils } from "lucide-react";
+import { BarChart3, CreditCard, Settings, Building2, LayoutDashboard, LogOut, MessageSquare, SmartphoneNfc, Utensils } from "lucide-react";
 import { logout } from "@/app/auth/actions";
 import { Button } from "@/components/ui/button";
 
@@ -9,6 +9,9 @@ const links = [
   { href: "/dashboard/menu", label: "Menu", Icon: Utensils },
   { href: "/dashboard/access-points", label: "Titik akses", Icon: SmartphoneNfc },
   { href: "/dashboard/feedback", label: "Umpan balik", Icon: MessageSquare },
+  { href: "/dashboard/analytics", label: "Analitik", Icon: BarChart3 },
+  { href: "/dashboard/settings", label: "Profil bisnis", Icon: Settings },
+  { href: "/dashboard/subscription", label: "Langganan", Icon: CreditCard },
 ];
 
 export function DashboardShell({ name, children, admin = false }: {
@@ -16,7 +19,12 @@ export function DashboardShell({ name, children, admin = false }: {
   children: ReactNode;
   admin?: boolean;
 }) {
-  const navigation = admin ? [{ href: "/admin", label: "Pantauan", Icon: LayoutDashboard }] : links;
+  const navigation = admin ? [
+    { href: "/admin", label: "Pantauan", Icon: LayoutDashboard },
+    { href: "/admin/businesses", label: "Bisnis", Icon: Building2 },
+    { href: "/admin/subscriptions", label: "Langganan", Icon: CreditCard },
+    { href: "/admin/access-points", label: "Titik akses", Icon: SmartphoneNfc },
+  ] : links;
 
   return (
     <div className="min-h-screen bg-slate-50 md:grid md:grid-cols-[14rem_minmax(0,1fr)]">

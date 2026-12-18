@@ -1,10 +1,10 @@
 import { apiFailure, apiResponse } from "@/lib/supabase/rest";
-import { createServiceClient } from "@/lib/supabase/service";
+import { readPlanCatalog } from "@/lib/subscription/catalog";
 
 export async function GET() {
-  const client = createServiceClient();
-  if (!client) return apiFailure(500, "INTERNAL_ERROR", "Katalog paket belum dapat dimuat.");
-  const { data, error } = await client.rpc("public_plan_catalog");
-  if (error) return apiFailure(500, "INTERNAL_ERROR", "Katalog paket belum dapat dimuat.");
-  return apiResponse({ data });
+  const plans = await readPlanCatalog();
+  if (!plans) return apiFailure(500, "INTERNAL_ERROR", "Katalog paket belum dapat dimuat.");
+  return apiResponse({ data: plans.map(({ id, name, monthlyPrice, accessPointLimit, entitlements }) => ({
+    id, name, monthlyPrice, accessPointLimit, entitlements,
+  })) });
 }
