@@ -74,3 +74,11 @@ API privat memakai keluarga rute pada [route ownership](ROUTE-OWNERSHIP.md). Di 
 | T-08/T-09 | Skor 1 dan 5, menu ganda/opsional dan snapshot, input tidak valid tidak menulis parsial, CTA Google opsional sesudah receipt. |
 | T-10/T-22 | Dua request sekaligus satu receipt, konflik payload 409, retry setelah respons hilang, 429 dari limiter nyata, dan log tanpa input sensitif. |
 | T-12/T-13 | Receipt cocok dengan baris inbox/agregat yang sama; histori tetap setelah arsip/rename menu. |
+
+## Ekstensi privat Gate 05
+
+- `GET /api/v1/businesses/{businessId}/subscription` tetap mengembalikan entitlement efektif dan menambahkan `expiresAt`, dengan nilai null untuk Free.
+- `PATCH /api/v1/businesses/{businessId}/subscription` menerima `{ "planId": "free" }` dari owner tenant. Downgrade yang melampaui kuota tujuan memberi 409 `ACCESS_POINT_LIMIT_REACHED`. Free yang sudah aktif dapat dipilih lagi tanpa membuat transaksi pembayaran.
+- `POST /api/v1/businesses/{businessId}/subscription/simulate` tetap menerima paket berbayar dan outcome. Pending menjadi terminal dengan referensi dan metode asli. Pengulangan outcome identik mengembalikan transaksi yang sama. Perubahan paket dan kuota berbagi lock per bisnis.
+- `GET /api/v1/businesses/{businessId}/analytics` menambahkan flag `advanced`, `byVisit`, dan `byAccessPoint`. Kedua daftar hanya berisi data bila server mengizinkan analitik lanjutan untuk tenant tersebut.
+- `GET /api/v1/admin/subscriptions?businessId={uuid}` memfilter riwayat status dan simulasi di server sebelum menerapkan batas hasil. Parameter opsional tetap memerlukan role super admin.

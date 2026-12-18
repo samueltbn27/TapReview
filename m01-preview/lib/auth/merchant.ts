@@ -22,6 +22,7 @@ const entitlementSchema = z.object({
   planId: z.enum(["free", "pro", "business"]).nullable(),
   limit: z.number().int().nonnegative(),
   activePoints: z.number().int().nonnegative(),
+  expiresAt: z.iso.datetime({ offset: true }).nullable(),
 });
 
 export async function readEntitlement(supabase: UserClient, businessId: string) {

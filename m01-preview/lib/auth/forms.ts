@@ -18,3 +18,8 @@ export const feedbackStatusInput = z.object({
   feedbackId: z.uuid(),
   status: z.enum(["new", "reviewed", "resolved"]),
 });
+export const feedbackStates = [
+  { value: "new", label: "Baru" },
+  { value: "reviewed", label: "Sudah dibaca" },
+  { value: "resolved", label: "Selesai" },
+] as const;

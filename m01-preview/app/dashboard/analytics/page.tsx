@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { AnalyticsOverview, RatingBreakdown } from "@/components/business/analytics-cards";
+import { AnalyticsOverview, AnalyticsPeriodFilter, RatingBreakdown } from "@/components/business/analytics-cards";
 import { Panel } from "@/components/business/panel";
-import { Button } from "@/components/ui/button";
 import { requireOwnedBusiness } from "@/lib/auth/identity";
 import { periodStart } from "@/lib/auth/module-input";
 
@@ -11,12 +10,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
 
   return <div className="space-y-4">
     <h1 className="text-2xl font-bold">Analitik bisnis</h1>
-    <form className="flex flex-wrap items-center gap-3">
-      <label className="text-sm">Periode <select name="periode" defaultValue={periode ?? "semua"} className="min-h-11 rounded-lg border border-slate-300 bg-white p-2">
-        <option value="semua">Semua waktu</option><option value="7">7 hari terakhir</option><option value="30">30 hari terakhir</option>
-      </select></label>
-      <Button type="submit" variant="outline">Terapkan</Button>
-    </form>
+    <AnalyticsPeriodFilter period={periode} />
     {error ? <p role="alert">Analitik belum dapat dimuat.</p> : <>
       <AnalyticsOverview analytics={data} />
       {data.detailed ? <>
@@ -24,6 +18,10 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
         <RatingBreakdown title="Rating per menu" ratings={data.menus} />
       </> : <Panel><p className="text-sm">Analitik aspek dan menu tersedia di paket Pro dan Business.</p>
         <Link className="text-sm font-semibold text-teal-800 underline" href="/dashboard/subscription">Lihat langganan</Link></Panel>}
+      {data.advanced && <>
+        <RatingBreakdown title="Rating per tipe kunjungan" ratings={data.byVisit} />
+        <RatingBreakdown title="Rating per titik akses" ratings={data.byAccessPoint} />
+      </>}
     </>}
   </div>;
 }

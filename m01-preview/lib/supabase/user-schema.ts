@@ -7,10 +7,16 @@ type VisitType = "dine_in" | "takeaway";
 type BusinessStatus = "active" | "suspended";
 type FeedbackStatus = "new" | "reviewed" | "resolved";
 type PlanId = "free" | "pro" | "business";
+type Entitlement = {
+  planId: PlanId | null; limit: number; activePoints: number; expiresAt: string | null;
+  detailedAnalytics: boolean; advancedAnalytics: boolean;
+};
 export type Analytics = {
-  count: number; average: number | null; detailed: boolean;
+  count: number; average: number | null; detailed: boolean; advanced: boolean;
   aspects: { id: string; label: string; count: number; average: number | null }[];
   menus: Analytics["aspects"];
+  byVisit: Analytics["aspects"];
+  byAccessPoint: Analytics["aspects"];
 };
 type BusinessInput = { p_business_id: string };
 
@@ -46,10 +52,8 @@ export type UserSchema = {
       onboard_merchant: Rpc<{
         p_display_name: string; p_business_name: string; p_category?: string | null;
       }, { businessId: string }>;
-      get_entitlements: Rpc<BusinessInput, {
-        planId: PlanId | null; limit: number; activePoints: number;
-        detailedAnalytics: boolean; advancedAnalytics: boolean;
-      }>;
+      get_entitlements: Rpc<BusinessInput, Entitlement>;
+      switch_to_free: Rpc<BusinessInput, Entitlement>;
       create_menu: Rpc<BusinessInput & { p_name: string; p_category?: string | null }, Menu>;
       create_access_point: Rpc<BusinessInput & { p_label: string; p_visit_type: VisitType }, Point>;
       set_access_point_active: Rpc<BusinessInput & { p_access_point_id: string; p_active: boolean }, {

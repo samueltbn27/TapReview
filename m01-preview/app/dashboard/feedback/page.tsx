@@ -1,15 +1,10 @@
 import Link from "next/link";
-import { changeFeedbackStatus } from "../actions";
 import { inputClass } from "@/components/business/auth-form";
+import { FeedbackStatusForm } from "@/components/business/feedback-status-form";
 import { MutationNotice, Panel } from "@/components/business/panel";
 import { Button } from "@/components/ui/button";
 import { requireOwnedBusiness } from "@/lib/auth/identity";
-
-const feedbackStates = [
-  { value: "new", label: "Baru" },
-  { value: "reviewed", label: "Sudah dibaca" },
-  { value: "resolved", label: "Selesai" },
-];
+import { feedbackStates } from "@/lib/auth/forms";
 
 const dateFormat = new Intl.DateTimeFormat("id-ID", {
   dateStyle: "medium",
@@ -84,16 +79,7 @@ export default async function FeedbackPage({ searchParams }: { searchParams: Pro
                   </ul>}
                 </details>
                 <p className="break-all text-xs text-slate-600">ID umpan balik {feedback.id}</p>
-                <form action={changeFeedbackStatus} className="flex flex-wrap items-end gap-2">
-                  <input type="hidden" name="feedbackId" value={feedback.id} />
-                  <label className="space-y-1 text-sm font-medium">
-                    <span>Status tindak lanjut</span>
-                    <select name="status" className={inputClass} defaultValue={feedback.status}>
-                      {feedbackStates.map(({ value, label }) => <option value={value} key={value}>{label}</option>)}
-                    </select>
-                  </label>
-                  <Button type="submit" variant="outline">Simpan status</Button>
-                </form>
+                <FeedbackStatusForm feedbackId={feedback.id} status={feedback.status} />
               </Panel>
             </li>
           ))}

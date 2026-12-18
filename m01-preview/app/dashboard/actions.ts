@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { profileInput } from "@/lib/auth/module-input";
 import { getOwnedBusiness, requireOwnedBusiness } from "@/lib/auth/identity";
@@ -43,19 +44,21 @@ export async function addAccessPoint(formData: FormData) {
   redirect("/dashboard/access-points?pesan=sukses");
 }
 
-export async function changeFeedbackStatus(formData: FormData) {
+export async function changeFeedbackStatus(_previous: string | null, formData: FormData): Promise<string | null> {
   const { business, supabase } = await requireOwnedBusiness();
   const input = feedbackStatusInput.safeParse({
     feedbackId: formData.get("feedbackId"),
     status: formData.get("status"),
   });
-  if (!input.success) redirect("/dashboard/feedback?pesan=masukan");
+  if (!input.success) return "masukan";
   const { error } = await supabase.rpc("set_feedback_status", {
     p_business_id: business.id,
     p_feedback_id: input.data.feedbackId,
     p_status: input.data.status,
   });
-  redirect(error ? "/dashboard/feedback?pesan=gagal" : "/dashboard/feedback?pesan=sukses");
+  if (error) return "gagal";
+  revalidatePath("/dashboard/feedback");
+  return "sukses";
 }
 
 export async function saveProfile(formData: FormData) {

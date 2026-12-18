@@ -1,14 +1,15 @@
 import Link from "next/link";
-import { AnalyticsOverview } from "@/components/business/analytics-cards";
+import { AnalyticsOverview, AnalyticsPeriodFilter } from "@/components/business/analytics-cards";
 import { completeOnboarding } from "./actions";
 import { inputClass } from "@/components/business/auth-form";
 import { MutationNotice, Panel } from "@/components/business/panel";
 import { Button } from "@/components/ui/button";
 import { getOwnedBusiness } from "@/lib/auth/identity";
+import { periodStart } from "@/lib/auth/module-input";
 import { onboardingSuggestion, planName, readEntitlement } from "@/lib/auth/merchant";
 
-export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ pesan?: string; akses?: string }> }) {
-  const [{ pesan, akses }, owner] = await Promise.all([searchParams, getOwnedBusiness()]);
+export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ pesan?: string; akses?: string; periode?: string }> }) {
+  const [{ pesan, akses, periode }, owner] = await Promise.all([searchParams, getOwnedBusiness()]);
   if (!owner.business) {
     return (
       <Panel>
@@ -27,7 +28,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     );
   }
 
-  const { data: analytics } = await owner.supabase.rpc("business_analytics", { p_business_id: owner.business.id });
+  const { data: analytics } = await owner.supabase.rpc("business_analytics", {
+    p_business_id: owner.business.id, p_from: periodStart(periode),
+  });
   const entitlement = await readEntitlement(owner.supabase, owner.business.id);
   return (
     <div className="space-y-4">
@@ -40,7 +43,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           <div><dt className="text-sm text-slate-600">Titik akses aktif</dt><dd className="text-lg font-semibold">{entitlement.activePoints} dari {entitlement.limit}</dd></div>
         </dl>
       </Panel>
-      {analytics && <AnalyticsOverview analytics={analytics} />}
+      <AnalyticsPeriodFilter period={periode} />
+      {analytics ? <AnalyticsOverview analytics={analytics} /> : <p role="alert">Ringkasan umpan balik belum dapat dimuat.</p>}
       <div className="flex flex-wrap gap-3">
         <Button asChild><Link href="/dashboard/menu">Kelola menu</Link></Button>
         <Button asChild variant="outline"><Link href="/dashboard/access-points">Kelola titik akses</Link></Button>

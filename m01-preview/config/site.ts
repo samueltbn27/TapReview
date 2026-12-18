@@ -33,7 +33,7 @@ export function getContactHref() {
 }
 
 export function planCheckoutHref(planId: PlanId) {
-  return planId === "free" ? "/register" : `/subscription/checkout?plan=${planId}`;
+  return `/subscription/checkout?plan=${planId}`;
 }
 
 export const pricingHref = "/#harga";

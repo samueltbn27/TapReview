@@ -9,6 +9,9 @@ export const simulationInput = z.strictObject({
   method: z.enum(["qris_demo", "va_demo", "ewallet_demo"]),
 });
 
+export const simulationSettlement = simulationInput.pick({ reference: true })
+  .extend({ outcome: z.enum(["success", "failed", "cancelled"]) });
+
 export function simulationEnabled() {
   return process.env.TAPREVIEW_SUBSCRIPTION_PREVIEW === "1" && process.env.VERCEL_ENV !== "production";
 }

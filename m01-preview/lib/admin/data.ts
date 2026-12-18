@@ -11,14 +11,20 @@ export function adminPoints(client: SupabaseClient<UserSchema>) {
     .order("created_at", { ascending: false }).order("id").limit(100);
 }
 
-export async function adminSubscriptions(client: SupabaseClient<UserSchema>) {
+export async function adminSubscriptions(client: SupabaseClient<UserSchema>, businessId?: string) {
   const overview = await adminBusinesses(client);
   if (overview.error) return { error: overview.error, data: null };
+  const subscriptionRows = client.from("business_subscriptions")
+    .select("id,business_id,plan_id,status,activated_at,expires_at");
+  const transactionRows = client.from("subscription_transactions")
+    .select("id,business_id,plan_id,amount,status,created_at");
+  if (businessId) {
+    subscriptionRows.eq("business_id", businessId);
+    transactionRows.eq("business_id", businessId);
+  }
   const [subscriptions, transactions] = await Promise.all([
-    client.from("business_subscriptions").select("id,business_id,plan_id,status,activated_at,expires_at")
-      .order("activated_at", { ascending: false }).limit(100),
-    client.from("subscription_transactions").select("id,business_id,plan_id,amount,status,created_at")
-      .order("created_at", { ascending: false }).limit(100),
+    subscriptionRows.order("activated_at", { ascending: false }).order("id").limit(100),
+    transactionRows.order("created_at", { ascending: false }).order("id").limit(100),
   ]);
   if (subscriptions.error) return { error: subscriptions.error, data: null };
   if (transactions.error) return { error: transactions.error, data: null };
