@@ -31,7 +31,7 @@
 .checkout-plan-header { margin-bottom: clamp(28px, 7vh, 72px); }
 .checkout-plan-header .button { color: #c5e5dc; }
 .checkout-plan-header .button:hover { color: var(--white); background: #214541; }
-.checkout-plan h1, .subscription-panel h1 {
+.checkout-plan-title, .subscription-panel h1 {
   font-size: clamp(1.8rem, 3.5vw, 3.1rem);
   font-weight: 760;
   line-height: 1.1;
@@ -68,14 +68,17 @@
 .checkout-period { margin-top: 24px; }
 .checkout-period dd { font-weight: 700; }
 .checkout-features { margin-top: 24px; }
-.checkout-features h2 { margin-bottom: 12px; font-size: 1rem; font-weight: 720; }
+.checkout-features-title { margin-bottom: 12px; font-size: 1rem; font-weight: 720; }
 .checkout-features ul { display: grid; gap: 10px; font-size: .91rem; line-height: 1.5; color: #e3f4ee; }
 .checkout-features li { display: flex; align-items: flex-start; gap: 9px; }
 .checkout-features svg { width: 17px; height: 17px; margin-top: 3px; color: #8ce6d1; }
 
 .checkout-payment { padding: clamp(26px, 5vw, 76px); background: var(--white); }
 .checkout-payment-content { max-width: 530px; }
-.checkout-payment h2 { font-size: clamp(1.65rem, 2.7vw, 2.3rem); font-weight: 760; letter-spacing: -.042em; }
+.checkout-form-title { font-size: clamp(1.65rem, 2.7vw, 2.3rem); font-weight: 760; letter-spacing: -.042em; line-height: 1.15; }
+.checkout-registration .checkout-payment { display: grid; align-items: center; }
+.checkout-registration .checkout-form-title { font-size: clamp(1.8rem, 3.5vw, 3.1rem); }
+.registration-payment-note { padding: 11px 13px; border-radius: 8px; color: #11584d; background: var(--mint-pale); font-size: .9rem; font-weight: 680; }
 .subscription-intro { margin-top: 8px; color: var(--muted); font-size: .96rem; line-height: 1.55; }
 .subscription-form { display: grid; min-width: 0; gap: 15px; margin-top: 24px; }
 .subscription-form > .button { width: 100%; }
@@ -143,6 +146,8 @@
 .subscription-reference { font-size: .83rem; font-variant-numeric: tabular-nums; }
 .subscription-actions { display: flex; align-items: start; flex-wrap: wrap; gap: 8px; }
 .subscription-success-status { display: flex; align-items: center; gap: 8px; margin-top: 16px; color: var(--green); font-size: .89rem; font-weight: 680; }
+.subscription-success-icon { display: grid; width: 48px; height: 48px; place-items: center; margin-bottom: 14px; border-radius: 50%; color: var(--green); background: var(--mint-pale); }
+.subscription-dashboard-note { margin-top: 12px; }
 
 @media (max-width: 759px) {
   .checkout-split { grid-template-columns: minmax(0, 1fr); }

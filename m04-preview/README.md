@@ -100,7 +100,7 @@ Kedua dashboard menerima `status`, `planId`, `planName`, `accessPointLimit`, `ac
 
 ### Pemilihan dan konfirmasi paket
 
-Pilih paket dari `/#harga`. Free mengarah ke registrasi, lalu aktif di ringkasan Merchant Dashboard preview. Pro dan Business langsung membuka checkout dengan kolom email dan nama bisnis yang kosong. Isi data bisnis fiktif dan pilih metode pembayaran. Konfirmasi dapat disimulasikan berhasil, gagal, atau batal. Hanya status simulasi yang berubah pada paket berbayar.
+Pilih paket dari `/#harga`. Free mengarah ke registrasi, konfirmasi langganan, lalu ringkasan Merchant Dashboard preview. Pro dan Business langsung membuka checkout dengan kolom email dan nama bisnis yang kosong. Isi data bisnis fiktif dan pilih metode pembayaran. Konfirmasi dapat disimulasikan berhasil, gagal, atau batal. Hanya status simulasi yang berubah pada paket berbayar.
 
 Jalankan alur ini dengan `npm run dev` pada server lokal. Untuk menguji hasil build melalui `npm run start` di localhost, set `TAPREVIEW_SUBSCRIPTION_PREVIEW=1`. Profil dan transaksi fiktif tersimpan dalam memori proses selama sesi preview. Modul autentikasi dan Merchant Dashboard tim memiliki titik integrasi terpisah.
 

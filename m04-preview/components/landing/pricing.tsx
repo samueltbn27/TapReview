@@ -1,6 +1,5 @@
 import { Info } from "lucide-react";
 import { Action } from "@/components/landing/action";
-import { PricingEstimator } from "@/components/landing/pricing-estimator";
 import { SectionHeading } from "@/components/landing/section-heading";
 import { PlanFeatures } from "@/components/subscription/plan-features";
 import { planCatalog, planDescriptions, planFeatures, plans, type Plan, type PlanId } from "@/config/plans";
@@ -50,7 +49,6 @@ export function Pricing() {
         <SectionHeading id="pricing-title" eyebrow="Paket & harga" title="Pilih paket sesuai skala bisnis." intro="Sesuaikan kapasitas dengan jumlah meja atau titik layanan aktif di bisnismu." />
         <PricingCards />
         <PricingComparison />
-        <PricingEstimator />
         <p className="note"><Info size={19} aria-hidden="true" /><span>Harga merupakan estimasi langganan perangkat lunak. Perangkat NFC dan layanan tambahan memiliki biaya terpisah.</span></p>
       </div>
     </section>

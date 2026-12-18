@@ -1,6 +1,7 @@
 import { ChartNoAxesCombined, CirclePlay, MessageSquareText, ScanLine } from "lucide-react";
 import { planCheckoutHref } from "@/config/site";
 import { Action } from "@/components/landing/action";
+import { buttonVariants } from "@/components/ui/button";
 
 export function Hero() {
   return (
@@ -11,7 +12,7 @@ export function Hero() {
           <h1 id="hero-title">Kumpulkan feedback pelanggan <span>lewat NFC dan QR.</span></h1>
           <p className="hero-description">Pelanggan memberi rating dan saran dari browser. Kamu bisa melihat masukan mereka dan tahu apa yang perlu diperbaiki.</p>
           <div className="hero-actions">
-            <Action href="#demo"><CirclePlay size={19} aria-hidden="true" /> Lihat Demo</Action>
+            <a className={buttonVariants()} href="#demo"><CirclePlay size={19} aria-hidden="true" /> Lihat Demo</a>
             <Action href={planCheckoutHref("free")} variant="outline" arrow>Mulai Gratis</Action>
           </div>
         </div>

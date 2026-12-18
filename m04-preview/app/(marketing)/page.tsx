@@ -12,6 +12,7 @@ import { Navbar } from "@/components/landing/navbar";
 import { Pricing } from "@/components/landing/pricing";
 import { Problems } from "@/components/landing/problems";
 import { ProductShowcase } from "@/components/landing/product-showcase";
+import { ScrollReveal } from "@/components/landing/scroll-reveal";
 import { Services } from "@/components/landing/services";
 import { TargetMarket } from "@/components/landing/target-market";
 import { accessHref, getSiteUrl, planCheckoutHref, site } from "@/config/site";
@@ -69,6 +70,7 @@ export default function LandingPage() {
         <Pricing />
         <Faq />
         <FinalCta />
+        <ScrollReveal />
       </main>
       <Footer />
     </>

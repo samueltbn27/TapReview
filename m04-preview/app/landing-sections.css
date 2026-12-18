@@ -1,5 +1,51 @@
 .landing-page .section { padding-block: clamp(48px, 6.5vw, 94px); }
 
+@media screen and (prefers-reduced-motion: no-preference) {
+  :is(.site-header, .landing-page) .button {
+    transition: background-color 160ms, border-color 160ms, color 160ms, box-shadow 160ms, translate 160ms ease-out;
+  }
+
+  :is(.site-header, .landing-page) .button:active { translate: 0 1px; }
+
+  .nav-product-links:not([hidden]),
+  .faq-list details[open] > p {
+    animation: panel-enter 180ms ease-out both;
+  }
+
+  @media (max-width: 1023px) {
+    .navigation.is-open { animation: panel-enter 180ms ease-out both; }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    :is(.site-header, .landing-page) .button:hover:not(:active) { translate: 0 -1px; }
+    .landing-page .plan { transition: border-color 160ms, translate 180ms ease-out; }
+    .landing-page .plan:hover { translate: 0 -3px; }
+  }
+
+  .landing-page [data-scroll-reveal] {
+    transition: opacity 460ms ease-out, translate 460ms cubic-bezier(.2, .7, .25, 1);
+  }
+
+  .landing-page [data-scroll-reveal="pending"] {
+    opacity: 0;
+    translate: 0 18px;
+    transition: none;
+  }
+
+  .landing-page [data-scroll-reveal]:focus-within,
+  .landing-page .section:target > [data-scroll-reveal],
+  .landing-page [data-scroll-reveal]:has(:target) {
+    opacity: 1;
+    translate: none;
+    transition: none;
+  }
+}
+
+@keyframes panel-enter {
+  from { opacity: 0; translate: 0 -5px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
 .hero {
   background: var(--white);
   border-bottom: 1px solid #e3ede7;
@@ -141,31 +187,6 @@
 .pricing-comparison td { color: var(--muted); }
 .pricing-comparison th { font-weight: 700; }
 
-.pricing-estimator {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(190px, .36fr);
-  align-items: center;
-  gap: clamp(18px, 4vw, 48px);
-  margin-top: clamp(24px, 4vw, 44px);
-  padding: clamp(18px, 3vw, 34px);
-  border: 1px solid #dce8e1;
-  border-radius: 18px;
-  background: var(--white);
-}
-.pricing-estimator h3 { font-size: clamp(1.2rem, 2.4vw, 1.6rem); font-weight: 750; letter-spacing: -.035em; }
-.pricing-estimator-input > p { margin-top: 4px; color: var(--muted); font-size: .9rem; line-height: 1.5; }
-.pricing-estimator-label, .pricing-estimator-scale { display: flex; justify-content: space-between; gap: 12px; }
-.pricing-estimator-label { margin-top: 18px; font-size: .9rem; font-weight: 700; }
-.pricing-estimator-label span { color: var(--green); white-space: nowrap; }
-.pricing-estimator input { display: block; width: 100%; height: 44px; accent-color: var(--green); cursor: pointer; }
-.pricing-estimator-scale { margin-top: -3px; color: var(--muted); font-size: .78rem; }
-.pricing-estimator-result { min-width: 0; padding-left: clamp(18px, 3vw, 34px); border-left: 1px solid #d5e5de; }
-.pricing-estimator-result [role="status"] > p:first-child { color: var(--green); font-size: .9rem; font-weight: 750; }
-.pricing-estimator-result [role="status"] > p:last-child { margin-top: 5px; color: var(--muted); font-size: .83rem; }
-.pricing-estimator-result .plan-price { margin-top: 5px; }
-.pricing-estimator-result .plan-price strong { font-size: clamp(1.5rem, 3vw, 2.1rem); }
-.pricing-estimator-result .button { margin-top: 14px; }
-
 .advantages-grid ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 20px; }
 .advantages-grid li { display: flex; align-items: flex-start; gap: 10px; }
 .advantages-grid li h3 { margin-bottom: 4px; font-size: .99rem; font-weight: 740; }
@@ -175,7 +196,7 @@
 .faq-list details { border-bottom: 1px solid #d8e6df; }
 .faq-list summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 13px 4px; font-size: .94rem; font-weight: 700; cursor: pointer; list-style: none; }
 .faq-list summary::-webkit-details-marker { display: none; }
-.faq-list summary:hover { color: var(--green); }
+.faq-list summary:hover, .faq-list details[open] > summary { color: var(--green); }
 .faq-list summary svg { color: var(--green); transition: transform 180ms; }
 .faq-list details[open] summary svg { transform: rotate(45deg); }
 .faq-list p { max-width: 65ch; padding: 0 26px 14px 4px; color: var(--muted); font-size: .93rem; line-height: 1.65; }
@@ -257,8 +278,6 @@
   .hero-flow-list p { font-size: .88rem; }
   .problem-grid, .use-cases, .pricing-grid { grid-template-columns: minmax(0, 1fr); }
   .plan-summary { min-height: auto; }
-  .pricing-estimator { grid-template-columns: minmax(0, 1fr); }
-  .pricing-estimator-result { padding: 14px 0 0; border: 0; border-top: 1px solid #d5e5de; }
   .pricing-comparison-mobile { margin-top: 10px; font-size: .88rem; }
   .pricing-comparison-mobile > div { padding: 12px 4px; border-bottom: 1px solid #dce8e1; }
   .pricing-comparison-mobile h4 { margin-bottom: 6px; font-weight: 730; }

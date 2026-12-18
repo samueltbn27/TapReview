@@ -91,6 +91,12 @@ const integrations: Partial<Record<Integration, string>> = {
   // Tambahkan route/URL resmi setelah modul tujuan dapat diakses.
 };
 
+export const merchantDashboardPreviewHref = "/subscription/merchant/dashboard";
+
+export function merchantDashboardHref() {
+  return integrations.dashboard ?? merchantDashboardPreviewHref;
+}
+
 export function accessHref(page: AccessPage) {
   if (page === "kontak") return getContactHref() ?? integrations.kontak ?? "/akses/kontak";
   return integrations[page] ?? `/akses/${page}`;

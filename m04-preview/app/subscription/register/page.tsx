@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { BusinessProfileFields } from "@/components/subscription/business-profile-fields";
 import { PreviewForm } from "@/components/subscription/preview-form";
-import { PreviewPanel } from "@/components/subscription/preview-panel";
+import { SubscriptionSplit } from "@/components/subscription/subscription-split";
 import { getAvailablePlan } from "@/config/plans";
 import { planCheckoutHref, pricingHref } from "@/config/site";
 import { getPreviewSession } from "@/lib/subscription-preview";
@@ -19,14 +19,18 @@ export default async function SubscriptionRegistration({ searchParams }: { searc
   if (session?.freeActive) redirect("/subscription/merchant");
 
   return (
-    <PreviewPanel
-      title="Daftar dan aktifkan Free"
-      intro="Buat profil bisnis untuk mengaktifkan Free dan masuk ke Merchant Dashboard preview."
+    <SubscriptionSplit
+      plan={plan}
+      title="Mulai dengan TapReview"
+      intro="Isi data bisnis untuk mengaktifkan paket Free di preview lokal."
     >
-      <PreviewForm submitAction={registerPreview} submitLabel="Aktifkan Free">
-        <BusinessProfileFields email={session?.email} businessName={session?.businessName} />
+      <PreviewForm submitAction={registerPreview} submitLabel="Daftar Gratis">
+        <div className="checkout-business-fields">
+          <BusinessProfileFields email={session?.email} businessName={session?.businessName} />
+        </div>
+        <p className="registration-payment-note">Paket Free tidak memerlukan pembayaran.</p>
         <p className="subscription-note">Preview lokal. Gunakan data bisnis fiktif.</p>
       </PreviewForm>
-    </PreviewPanel>
+    </SubscriptionSplit>
   );
 }
