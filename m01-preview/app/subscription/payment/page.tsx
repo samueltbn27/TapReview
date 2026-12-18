@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
+import { SubscriptionSummary } from "@/components/subscription/subscription-summary";
 import { inputClass } from "@/components/business/auth-form";
 import { Panel } from "@/components/business/panel";
 import { Button } from "@/components/ui/button";
@@ -17,7 +18,9 @@ export default async function PaymentPage({ searchParams }: { searchParams: Prom
   const plan = plans?.find(({ id }) => id === selected);
   if (!plan) redirect("/#harga");
 
-  return <Panel>
+  return <div className="grid items-start gap-5 md:grid-cols-2">
+  <SubscriptionSummary plan={plan} />
+  <Panel>
     <h1 className="text-2xl font-bold">Simulasi pembayaran</h1>
     <p>{business.name} · {plan.name} · {formatRupiah(plan.monthlyPrice)} per bulan</p>
     <p className="rounded-lg bg-teal-50 p-3 text-sm text-teal-950">Simulasi ini tidak memindahkan uang atau meminta data pembayaran.</p>
@@ -32,5 +35,6 @@ export default async function PaymentPage({ searchParams }: { searchParams: Prom
       </select></label>
       <Button type="submit">Jalankan simulasi</Button>
     </form>
-  </Panel>;
+  </Panel>
+  </div>;
 }

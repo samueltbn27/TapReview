@@ -1,3 +1,4 @@
+import { CircleCheck } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
@@ -22,6 +23,7 @@ export default async function SimulationReceipt({ searchParams }: { searchParams
   if (!data) notFound();
 
   return <Panel>
+    {data.status === "success" && <CircleCheck className="size-7 text-teal-700" aria-hidden="true" />}
     <h1 className="text-2xl font-bold">Hasil simulasi</h1>
     <MutationNotice value={pesan} />
     <p className="font-semibold">{subscriptionStatus(data.status)} · {planName(data.plan_id)}</p>

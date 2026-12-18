@@ -1,6 +1,5 @@
 import { Info } from "lucide-react";
 import { Action } from "@/components/landing/action";
-import { PricingEstimator } from "@/components/landing/pricing-estimator";
 import { SectionHeading } from "@/components/landing/section-heading";
 import { PlanFeatures } from "@/components/subscription/plan-features";
 import { planDescriptions, planFeatures, type Plan } from "@/config/plans";
@@ -45,7 +44,6 @@ export function Pricing({ plans }: { plans: readonly Plan[] }) {
         {plans.length ? <>
           <PricingCards plans={plans} />
           <PricingComparison plans={plans} />
-          <PricingEstimator plans={plans} />
         </> : <p role="status">Katalog paket belum tersedia.</p>}
         <p className="note"><Info size={19} aria-hidden="true" /><span>Harga merupakan estimasi langganan perangkat lunak. Perangkat NFC dan layanan tambahan memiliki biaya terpisah.</span></p>
       </div>

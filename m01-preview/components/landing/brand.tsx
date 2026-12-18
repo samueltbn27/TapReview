@@ -4,10 +4,12 @@ import type { MouseEventHandler } from "react";
 import { site } from "@/config/site";
 
 export function Brand({ href = "/#beranda", onClick }: { href?: string; onClick?: MouseEventHandler<HTMLAnchorElement> }) {
+  const BrandLink = href.startsWith("#") ? "a" : Link;
+
   return (
-    <Link href={href} className="brand" aria-label="TapReview - Beranda" onClick={onClick}>
+    <BrandLink href={href} className="brand" aria-label="TapReview - Beranda" onClick={onClick}>
       <span className="brand-symbol"><AudioLines size={21} strokeWidth={2.5} aria-hidden="true" /></span>
       <span>{site.name}</span>
-    </Link>
+    </BrandLink>
   );
 }

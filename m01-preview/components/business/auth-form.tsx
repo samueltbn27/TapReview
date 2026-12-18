@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { SmartphoneNfc } from "lucide-react";
 import { authDestination } from "@/lib/subscription/selection";
@@ -16,24 +17,28 @@ const notices: Record<string, string> = {
 };
 
 export function AuthForm({
-  mode, notice, action, plan,
+  mode, notice, action, plan, summary,
 }: {
   mode: "login" | "register";
   notice?: string;
   plan?: "pro" | "business";
+  summary?: ReactNode;
   action: (formData: FormData) => Promise<void>;
 }) {
   const registering = mode === "register";
   const message = notice && Object.hasOwn(notices, notice) ? notices[notice] : null;
 
   return (
-    <main className="mx-auto max-w-md px-4 py-12 sm:px-6">
+    <main className={summary ? "mx-auto max-w-4xl px-4 py-8 sm:px-6" : "mx-auto max-w-md px-4 py-12 sm:px-6"}>
       <div className="mb-6 flex items-center gap-2 text-lg font-semibold text-teal-800">
         <SmartphoneNfc size={22} aria-hidden="true" /> TapReview
       </div>
+      <div className={summary ? "grid items-start gap-5 md:grid-cols-2" : undefined}>
+      {summary}
       <section className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
         <h1 className="text-2xl font-bold">{registering ? "Daftar bisnis" : "Masuk ke TapReview"}</h1>
         {message && <p role="status" className="rounded-xl bg-teal-50 p-3 text-sm text-teal-900">{message}</p>}
+        {registering && <p className="text-sm text-slate-700">Paket Free aktif saat bisnis terdaftar. Paket ini tidak memerlukan pembayaran.</p>}
         <form action={action} className="space-y-4">
           {plan && <input name="plan" type="hidden" value={plan} />}
           {registering && (
@@ -61,6 +66,7 @@ export function AuthForm({
           </Link>
         </p>
       </section>
+      </div>
     </main>
   );
 }

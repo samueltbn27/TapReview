@@ -9,9 +9,10 @@ type ActionProps = ComponentProps<typeof Link> & {
   arrow?: boolean;
 };
 
-export function Action({ variant = "primary", size, arrow, className, children, ...props }: ActionProps) {
-  return <Link className={clsx("button", `button-${variant}`, size === "compact" && "button-compact", className)} {...props}>
-    {children}
-    {arrow && <ArrowRight size={17} aria-hidden="true" />}
-  </Link>;
+export function Action({ variant = "primary", size, arrow, className, children, href, ...props }: ActionProps) {
+  const style = clsx("button", `button-${variant}`, size === "compact" && "button-compact", className);
+  const content = <>{children}{arrow && <ArrowRight size={17} aria-hidden="true" />}</>;
+  if (typeof href === "string" && href.startsWith("#"))
+    return <a href={href} className={style} onClick={props.onClick}>{content}</a>;
+  return <Link href={href} className={style} {...props}>{content}</Link>;
 }
