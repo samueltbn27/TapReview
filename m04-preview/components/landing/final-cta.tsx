@@ -1,5 +1,5 @@
 import { Action } from "@/components/landing/action";
-import { accessHref } from "@/config/site";
+import { accessHref, planCheckoutHref } from "@/config/site";
 
 export function FinalCta() {
   return (
@@ -9,7 +9,7 @@ export function FinalCta() {
           <h2 id="final-cta-title">Dengarkan Pelanggan.<br />Pahami Bisnis. Tumbuh Lebih Baik.</h2>
           <p>Mulai dari satu titik feedback dan pahami apa yang perlu ditingkatkan.</p>
           <div className="cta-actions">
-            <Action href={accessHref("daftar")} variant="light" arrow>Mulai Gratis</Action>
+            <Action href={planCheckoutHref("free")} variant="light" arrow>Mulai Gratis</Action>
             <Action href={accessHref("kontak")} variant="outline">Hubungi Kami</Action>
           </div>
         </div>

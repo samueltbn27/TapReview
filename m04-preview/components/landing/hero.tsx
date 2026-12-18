@@ -1,5 +1,5 @@
 import { ArrowUpRight, CirclePlay, Nfc, QrCode, Smartphone } from "lucide-react";
-import { accessHref, site } from "@/config/site";
+import { planCheckoutHref, site } from "@/config/site";
 import { Action } from "@/components/landing/action";
 import { AccessDevice, FeedbackPhone, MiniDashboard } from "@/components/landing/product-visuals";
 
@@ -12,7 +12,7 @@ export function Hero() {
           <h1 id="hero-title">Ubah Feedback Pelanggan Menjadi <span>Pertumbuhan Bisnis.</span></h1>
           <p className="hero-description">TapReview membantu bisnis mengumpulkan dan menganalisis feedback pelanggan melalui teknologi NFC dan QR Code secara praktis, cepat, dan terintegrasi.</p>
           <div className="hero-actions">
-            <Action href={accessHref("daftar")} arrow>Mulai Gratis</Action>
+            <Action href={planCheckoutHref("free")} arrow>Mulai Gratis</Action>
             <Action href="#demo" variant="outline"><CirclePlay size={19} aria-hidden="true" /> Lihat Demo</Action>
           </div>
           <ul className="hero-benefits">

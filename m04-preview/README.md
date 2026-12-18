@@ -36,9 +36,11 @@ Jalankan lint dan pemeriksaan tipe sebelum build. Hentikan server dev terlebih d
 | `components/ui/button.tsx`, `components.json`, `lib/utils.ts` | Varian Button dengan pola shadcn/ui, konfigurasi komponen, dan penggabungan kelas. |
 | `app/globals.css` | Token desain, Tailwind CSS, tipografi, navigasi, tombol, dan gaya dasar. |
 | `app/landing-sections.css`, `app/product-visuals.css` | Layout section responsif dan ilustrasi produk. |
-| `data/marketing.ts` | Fitur, alur, pasar, perangkat, layanan, paket dan harga, keunggulan, serta FAQ. |
+| `data/marketing.ts` | Fitur, alur, pasar, perangkat, layanan, keunggulan, serta FAQ. |
+| `config/plans.ts` | Katalog bersama untuk harga, limit titik akses aktif, dan fitur tiap paket SaaS. |
 | `config/site.ts` | Identitas proyek, kontak, tujuan integrasi, dan pesan fallback. |
 | `app/akses/[tujuan]/page.tsx` | Halaman fallback untuk tautan yang menunggu modul atau informasi resmi. |
+| `app/subscription/` | Preview lokal registrasi Free, checkout, dan simulasi pembayaran dari katalog server. |
 | `app/robots.ts`, `app/sitemap.ts` | Metadata perayapan dan daftar halaman publik. |
 | `app/icon.png`, `public/tapreview-social.png` | Ikon tab dan gambar berbagi. |
 
@@ -70,12 +72,37 @@ Isi peta `integrations` di `config/site.ts` setelah jalur berikut disepakati dan
 | Customer feedback | `feedback` | Demo formulir statis di `/#demo`. Tombol modul tampil setelah route diisi. |
 | Dashboard pemilik bisnis | `dashboard` | Demo dashboard statis di `/#demo`. Tombol modul tampil setelah route diisi. |
 | Autentikasi | `masuk`, `daftar` | Halaman informasi tentang akses akun dan paket Free. |
-| Subscription | `pro`, `business` | Halaman informasi paket. |
+| Subscription | `pro`, `business` | Halaman lama menyediakan tautan ke checkout paket terkait. |
 | Kontak dan legal | `kontak`, `privasi`, `ketentuan` | Halaman informasi hingga rute atau kanal resmi tersedia. |
 
 Salin `.env.example` ke `.env.local` ketika domain atau email resmi sudah siap. `TAPREVIEW_SITE_URL` mengaktifkan canonical URL, entri sitemap, dan gambar berbagi. `TAPREVIEW_CONTACT_EMAIL` mengarahkan CTA kontak ke alamat email resmi. Landing page berjalan tanpa kredensial Supabase.
 
 Sebelum integrasi, sepakati URL dan kontrak navigasi antarmodul, ID bisnis dan titik akses yang dibutuhkan formulir, tujuan setelah autentikasi, serta cara meneruskan pilihan paket. Tautan Google Review, bila diaktifkan di modul feedback, tersedia secara sukarela untuk semua pelanggan, terlepas dari rating dan tanpa imbalan.
+
+### Katalog paket bersama
+
+Landing page dan `GET /api/v1/plans` menggunakan katalog aktif dari `config/plans.ts`. Endpoint publik mengembalikan `{ data: Plan[] }` dengan ID tetap `free`, `pro`, dan `business`. `monthlyPrice` adalah harga bulanan dalam Rupiah utuh. `accessPointLimit` menghitung titik akses aktif. `entitlements` menyimpan fitur yang termasuk dan `multiBranch: "planned"` menandai rencana fitur.
+
+Dashboard bisnis dan admin dapat mencocokkan `planId` dari status langganan server dengan `id` di katalog. Di aplikasi yang sama, impor `planCatalog` atau `plans` dari `@/config/plans`. Untuk integrasi HTTP, ambil data dari endpoint katalog. Gunakan harga dari katalog server saat menyiapkan simulasi dan validasi limit ketika data bisnis terhubung. Matriks fitur mengikuti draf PRD dan perlu disepakati tim sebelum integrasi produksi.
+
+### Kontrak status langganan (WEB-07)
+
+`createSubscriptionStatusService` di `lib/subscription-service.ts` menyiapkan satu jalur baca server untuk Merchant Dashboard dan Super Admin. Preview M04 memakai layanan yang sama dengan sumber data sesi demo. Untuk mengaktifkan integrasi lintas modul, buat implementasi `SubscriptionSource` dengan layanan M03 setelah tersedia di repo tim.
+
+| Pemakai | Panggilan dan sumber data |
+| --- | --- |
+| M03 setelah registrasi | Setelah sesi pemilik terverifikasi dan bisnis tersedia, panggil `onboardMerchant()`. `ensureFreeSubscription` harus atomik dan idempoten, serta mempertahankan paket efektif yang sudah ada. |
+| M02 Merchant Dashboard | Panggil `readForMerchant()`. ID bisnis berasal dari sesi server yang sudah diverifikasi M03. |
+| M05 Super Admin | Panggil `readForAdmin(businessId)` untuk bisnis yang ditampilkan. Layanan memerlukan sesi `super_admin`. |
+| Sumber bersama M03 | Implementasikan `readBusinessSubscription(businessId)` dengan record efektif dari `business_subscriptions` dan data paket terkait dari `plans`. Hitung titik aktif dari `access_points` untuk bisnis yang sama. Verifikasi hak akses di server dan database. |
+
+Kedua dashboard menerima `status`, `planId`, `planName`, `accessPointLimit`, `activeAccessPoints`, `remainingAccessPoints`, dan `expiresAt`. Jika paket sudah berakhir atau tidak aktif, paket aktif kosong dan batas efektif nol. Jumlah titik berketerangan `null` jika belum tersedia di preview. Status pembayaran simulasi tersimpan terpisah dari status paket aktif.
+
+### Pemilihan dan konfirmasi paket
+
+Pilih paket dari `/#harga`. Free mengarah ke registrasi, lalu aktif di ringkasan Merchant Dashboard preview. Pro dan Business langsung membuka checkout dengan kolom email dan nama bisnis yang kosong. Isi data bisnis fiktif dan pilih metode pembayaran. Konfirmasi dapat disimulasikan berhasil, gagal, atau batal. Hanya status simulasi yang berubah pada paket berbayar.
+
+Jalankan alur ini dengan `npm run dev` pada server lokal. Untuk menguji hasil build melalui `npm run start` di localhost, set `TAPREVIEW_SUBSCRIPTION_PREVIEW=1`. Profil dan transaksi fiktif tersimpan dalam memori proses selama sesi preview. Modul autentikasi dan Merchant Dashboard tim memiliki titik integrasi terpisah.
 
 ## Pemeriksaan di browser
 

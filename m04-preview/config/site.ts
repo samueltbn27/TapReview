@@ -1,3 +1,5 @@
+import { plans, type PlanId } from "@/config/plans";
+
 export const site = {
   name: "TapReview",
   tagline: "Tap, Share, Improve.",
@@ -30,6 +32,12 @@ export function getContactHref() {
   return email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? `mailto:${email}` : undefined;
 }
 
+export function planCheckoutHref(planId: PlanId) {
+  return planId === "free" ? "/subscription/register?plan=free" : `/subscription/checkout?plan=${planId}`;
+}
+
+export const pricingHref = "/#harga";
+
 export const accessPages = {
   masuk: {
     title: "Masuk ke TapReview",
@@ -38,22 +46,22 @@ export const accessPages = {
     nextLabel: "Lihat demo produk",
   },
   daftar: {
-    title: "Mulai dengan TapReview Free",
-    message: "Pendaftaran akan tersedia setelah modul akun bisnis terhubung. Paket Free dirancang untuk mencoba TapReview dengan satu titik akses.",
-    nextHref: "/#harga",
-    nextLabel: "Kembali ke paket",
+    title: `Mulai dengan TapReview ${plans.free.name}`,
+    message: `Coba pendaftaran bisnis di preview lokal. Paket ${plans.free.name} mencakup hingga ${plans.free.accessPointLimit} titik akses aktif.`,
+    nextHref: planCheckoutHref("free"),
+    nextLabel: `Daftar paket ${plans.free.name}`,
   },
   pro: {
-    title: "Paket TapReview Pro",
-    message: "Pemilihan paket Pro akan tersedia setelah modul langganan terhubung.",
-    nextHref: "/#harga",
-    nextLabel: "Kembali ke paket",
+    title: `Paket TapReview ${plans.pro.name}`,
+    message: `Lihat fitur, periode, dan total biaya paket ${plans.pro.name}.`,
+    nextHref: planCheckoutHref("pro"),
+    nextLabel: `Tinjau paket ${plans.pro.name}`,
   },
   business: {
-    title: "Paket TapReview Business",
-    message: "Pemilihan paket Business akan tersedia setelah modul langganan terhubung.",
-    nextHref: "/#harga",
-    nextLabel: "Kembali ke paket",
+    title: `Paket TapReview ${plans.business.name}`,
+    message: `Lihat fitur, periode, dan total biaya paket ${plans.business.name}.`,
+    nextHref: planCheckoutHref("business"),
+    nextLabel: `Tinjau paket ${plans.business.name}`,
   },
   kontak: {
     title: "Hubungi TapReview",

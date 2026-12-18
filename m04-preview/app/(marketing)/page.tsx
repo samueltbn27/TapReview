@@ -14,7 +14,7 @@ import { Problems } from "@/components/landing/problems";
 import { ProductShowcase } from "@/components/landing/product-showcase";
 import { Services } from "@/components/landing/services";
 import { TargetMarket } from "@/components/landing/target-market";
-import { accessHref, getSiteUrl, site } from "@/config/site";
+import { accessHref, getSiteUrl, planCheckoutHref, site } from "@/config/site";
 
 const siteUrl = getSiteUrl();
 
@@ -53,7 +53,7 @@ export default function LandingPage() {
   return (
     <>
       <a className="skip-link" href="#konten">Lewati ke konten</a>
-      <Navbar login={accessHref("masuk")} signup={accessHref("daftar")} />
+      <Navbar login={accessHref("masuk")} startFree={planCheckoutHref("free")} />
       <main id="konten" tabIndex={-1}>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
         <Hero />

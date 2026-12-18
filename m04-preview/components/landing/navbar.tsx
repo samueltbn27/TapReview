@@ -7,7 +7,7 @@ import { Brand } from "@/components/landing/brand";
 import { Button } from "@/components/ui/button";
 import { navigation } from "@/data/marketing";
 
-export function Navbar({ login, signup }: { login: string; signup: string }) {
+export function Navbar({ login, startFree }: { login: string; startFree: string }) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState<string>("beranda");
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -76,8 +76,7 @@ export function Navbar({ login, signup }: { login: string; signup: string }) {
                   href={`#${id}`}
                   aria-current={active === id ? "location" : undefined}
                   onClick={() => {
-                    const section = document.getElementById(id);
-                    section?.focus({ preventScroll: true });
+                    document.getElementById(id)?.focus({ preventScroll: true });
                     setActive(id);
                     closeMenu();
                   }}
@@ -89,7 +88,7 @@ export function Navbar({ login, signup }: { login: string; signup: string }) {
           </ul>
           <div className="nav-actions">
             <Action variant="ghost" size="compact" href={login} onClick={closeMenu}>Masuk</Action>
-            <Action size="compact" href={signup} onClick={closeMenu}>Mulai Gratis</Action>
+            <Action size="compact" href={startFree} onClick={closeMenu}>Mulai Gratis</Action>
           </div>
         </nav>
       </div>

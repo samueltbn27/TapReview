@@ -1,70 +1,92 @@
-import { Check, ChevronDown, Info } from "lucide-react";
+import { Info } from "lucide-react";
 import { Action } from "@/components/landing/action";
+import { PricingEstimator } from "@/components/landing/pricing-estimator";
 import { SectionHeading } from "@/components/landing/section-heading";
-import { accessHref } from "@/config/site";
-import { formatRupiah, plans } from "@/data/marketing";
+import { PlanFeatures } from "@/components/subscription/plan-features";
+import { planCatalog, planDescriptions, planFeatures, plans, type Plan, type PlanId } from "@/config/plans";
+import { planCheckoutHref } from "@/config/site";
+import { formatRupiah } from "@/data/marketing";
 
-const comparison = [
-  { name: "Titik akses", values: plans.map((plan) => String(plan.accessPoints)) },
-  { name: "Feedback", values: plans.map((plan) => plan.feedback) },
-  { name: "Dashboard", values: plans.map((plan) => plan.analytics) },
-  { name: "Analitik menu", values: plans.map((plan) => plan.menuAnalytics ? "Termasuk" : "—") },
-  { name: "Multi-cabang", values: plans.map((plan) => plan.multiBranch) },
+const planActions: Record<PlanId, string> = {
+  free: "Mulai Gratis",
+  pro: `Pilih ${plans.pro.name}`,
+  business: `Pilih ${plans.business.name}`,
+};
+
+const comparison: ReadonlyArray<{ name: string; value: (plan: Plan) => string }> = [
+  { name: "Harga per bulan", value: (plan) => formatRupiah(plan.monthlyPrice) },
+  { name: "Titik akses aktif", value: (plan) => String(plan.accessPointLimit) },
+  ...planFeatures.map(({ id, label }) => ({
+    name: label,
+    value: (plan: Plan) => plan.entitlements[id] ? "Termasuk" : "Belum termasuk",
+  })),
+  { name: "Multi-cabang", value: (plan) => plan.multiBranch === "planned" ? "Direncanakan" : "Belum termasuk" },
 ];
+
+function PricingCards() {
+  return (
+    <div className="pricing-grid">
+      {planCatalog.map((plan) => {
+        const recommended = plan.id === "pro";
+
+        return (
+          <article className={recommended ? "plan plan-recommended" : "plan"} key={plan.id}>
+            <div className="plan-heading"><h3>{plan.name}</h3>{recommended && <span>Rekomendasi</span>}</div>
+            <p className="plan-price"><strong>{formatRupiah(plan.monthlyPrice)}</strong><span>/bulan</span></p>
+            <p className="plan-summary">{planDescriptions[plan.id]}</p>
+            <Action href={planCheckoutHref(plan.id)} variant={recommended ? "primary" : "outline"} arrow>{planActions[plan.id]}</Action>
+            <PlanFeatures plan={plan} />
+          </article>
+        );
+      })}
+    </div>
+  );
+}
 
 export function Pricing() {
   return (
     <section className="section section-soft" id="harga" aria-labelledby="pricing-title" tabIndex={-1}>
       <div className="container-shell">
-        <SectionHeading id="pricing-title" eyebrow="Paket & harga" title="Pilih paket sesuai skala bisnis." intro="Mulai dari satu titik feedback dan tambah kapasitas saat jumlah meja atau titik layanan bertambah." />
-        <div className="pricing-grid">
-          {plans.map((plan) => (
-            <article className={plan.recommended ? "plan plan-recommended" : "plan"} key={plan.name}>
-              <div className="plan-heading"><h3>{plan.name}</h3>{plan.recommended && <span>Recommended</span>}</div>
-              <p className="plan-price"><strong>{formatRupiah(plan.price)}</strong><span>/bulan</span></p>
-              <p className="plan-summary">{plan.summary}</p>
-              <ul>
-                <li><Check /> Maksimal {plan.accessPoints} titik akses</li>
-                <li><Check /> {plan.feedback}</li>
-                <li><Check /> {plan.analytics}</li>
-                {plan.menuAnalytics && <li><Check /> Analitik menu</li>}
-                {plan.multiBranch !== "—" && <li><Check /> Multi-cabang ({plan.multiBranch.toLowerCase()})</li>}
-              </ul>
-              <Action href={accessHref(plan.target)} variant={plan.recommended ? "primary" : "outline"} arrow>{plan.action}</Action>
-            </article>
-          ))}
-        </div>
-        <div className="pricing-comparison desktop-content">
-          <table>
-            <caption>Perbandingan paket</caption>
-            <thead><tr><th scope="col">Fitur</th>{plans.map((plan) => <th scope="col" key={plan.name}>{plan.name}</th>)}</tr></thead>
-            <tbody>{comparison.map((row) => (
-              <tr key={row.name}>
-                <th scope="row">{row.name}</th>
-                {row.values.map((value, index) => <td key={plans[index].name}>{value === "—" ? <span aria-label="Belum termasuk">—</span> : value}</td>)}
-              </tr>
-            ))}</tbody>
-          </table>
-        </div>
-        <details className="pricing-comparison mobile-content mobile-disclosure">
-          <summary>Bandingkan paket <ChevronDown size={20} aria-hidden="true" /></summary>
-          <div className="pricing-comparison-mobile">
-            {comparison.map((row) => (
-              <div key={row.name}>
-                <h3>{row.name}</h3>
-                <dl>
-                  {row.values.map((value, index) => (
-                    <div key={plans[index].name}>
-                      <dt>{plans[index].name}</dt>
-                      <dd>{value === "-" ? "Belum termasuk" : value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-            ))}
+        <SectionHeading id="pricing-title" eyebrow="Paket & harga" title="Pilih paket sesuai skala bisnis." intro="Sesuaikan kapasitas dengan jumlah meja atau titik layanan aktif di bisnismu." />
+        <PricingCards />
+        <PricingComparison />
+        <PricingEstimator />
+        <p className="note"><Info size={19} aria-hidden="true" /><span>Harga merupakan estimasi langganan perangkat lunak. Perangkat NFC dan layanan tambahan memiliki biaya terpisah.</span></p>
+      </div>
+    </section>
+  );
+}
+
+function PricingComparison() {
+  return (
+    <section className="pricing-comparison-section" id="bandingkan" aria-labelledby="pricing-comparison-title" tabIndex={-1}>
+      <h3 id="pricing-comparison-title">Bandingkan paket</h3>
+      <div className="pricing-comparison desktop-content">
+        <table>
+          <caption className="sr-only">Harga, titik akses aktif, dan fitur setiap paket</caption>
+          <thead><tr><th scope="col">Fitur</th>{planCatalog.map((plan) => <th scope="col" key={plan.id}>{plan.name}</th>)}</tr></thead>
+          <tbody>{comparison.map((row) => (
+            <tr key={row.name}>
+              <th scope="row">{row.name}</th>
+              {planCatalog.map((plan) => <td key={plan.id}>{row.value(plan)}</td>)}
+            </tr>
+          ))}</tbody>
+        </table>
+      </div>
+      <div className="pricing-comparison-mobile mobile-content">
+        {comparison.map((row) => (
+          <div key={row.name}>
+            <h4>{row.name}</h4>
+            <dl>
+              {planCatalog.map((plan) => (
+                <div key={plan.id}>
+                  <dt>{plan.name}</dt>
+                  <dd>{row.value(plan)}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
-        </details>
-        <p className="note"><Info size={19} aria-hidden="true" /><span>Harga di atas merupakan rancangan langganan perangkat lunak. Produk NFC dan layanan tambahan memiliki biaya terpisah.</span></p>
+        ))}
       </div>
     </section>
   );
