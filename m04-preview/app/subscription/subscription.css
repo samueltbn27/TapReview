@@ -1,0 +1,184 @@
+.subscription-page {
+  min-height: 100svh;
+  background: var(--soft);
+}
+
+.checkout-split {
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: minmax(0, 43fr) minmax(0, 57fr);
+}
+
+.checkout-plan {
+  padding: clamp(26px, 5vw, 76px);
+  color: var(--white);
+  background: var(--night);
+}
+
+.checkout-plan-content {
+  max-width: 440px;
+  margin-left: auto;
+}
+
+.checkout-plan-header, .subscription-panel-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.checkout-plan-header { margin-bottom: clamp(28px, 7vh, 72px); }
+.checkout-plan-header .button { color: #c5e5dc; }
+.checkout-plan-header .button:hover { color: var(--white); background: #214541; }
+.checkout-plan-title, .subscription-panel h1 {
+  font-size: clamp(1.8rem, 3.5vw, 3.1rem);
+  font-weight: 760;
+  line-height: 1.1;
+  letter-spacing: -.048em;
+}
+
+.checkout-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 10px;
+  margin-block: 12px;
+}
+
+.checkout-price strong {
+  font-size: clamp(2rem, 4.4vw, 3.9rem);
+  font-weight: 770;
+  letter-spacing: -.055em;
+  line-height: 1.08;
+}
+
+.checkout-price span, .checkout-description, .checkout-period dt { color: #c5e5dc; }
+.checkout-description { max-width: 35ch; line-height: 1.6; }
+.checkout-period, .checkout-total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 5px 12px;
+  padding-block: 14px;
+  border-block: 1px solid #47716a;
+}
+
+.checkout-period { margin-top: 24px; }
+.checkout-period dd { font-weight: 700; }
+.checkout-features { margin-top: 24px; }
+.checkout-features-title { margin-bottom: 12px; font-size: 1rem; font-weight: 720; }
+.checkout-features ul { display: grid; gap: 10px; font-size: .91rem; line-height: 1.5; color: #e3f4ee; }
+.checkout-features li { display: flex; align-items: flex-start; gap: 9px; }
+.checkout-features svg { width: 17px; height: 17px; margin-top: 3px; color: #8ce6d1; }
+
+.checkout-payment { padding: clamp(26px, 5vw, 76px); background: var(--white); }
+.checkout-payment-content { max-width: 530px; }
+.checkout-form-title { font-size: clamp(1.65rem, 2.7vw, 2.3rem); font-weight: 760; letter-spacing: -.042em; line-height: 1.15; }
+.checkout-registration .checkout-payment { display: grid; align-items: center; }
+.checkout-registration .checkout-form-title { font-size: clamp(1.8rem, 3.5vw, 3.1rem); }
+.registration-payment-note { padding: 11px 13px; border-radius: 8px; color: #11584d; background: var(--mint-pale); font-size: .9rem; font-weight: 680; }
+.subscription-intro { margin-top: 8px; color: var(--muted); font-size: .96rem; line-height: 1.55; }
+.subscription-form { display: grid; min-width: 0; gap: 15px; margin-top: 24px; }
+.subscription-form > .button { width: 100%; }
+.subscription-form > .button:disabled { cursor: wait; opacity: .76; }
+.checkout-business-fields { display: grid; gap: 12px; }
+.subscription-field { display: grid; min-width: 0; gap: 6px; font-size: .9rem; font-weight: 680; }
+.subscription-field input {
+  width: 100%;
+  min-height: 45px;
+  padding: 8px 12px;
+  border: 1px solid #cadbd5;
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 450;
+}
+
+.checkout-methods { min-width: 0; margin-top: 3px; }
+.checkout-methods legend { margin-bottom: 9px; font-size: .9rem; font-weight: 690; }
+.checkout-method-list, .checkout-bank-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.checkout-method-option {
+  min-width: 0;
+  border: 1px solid #cadbd5;
+  border-radius: 10px;
+  background: var(--white);
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.checkout-method-card, .checkout-bank-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  cursor: pointer;
+  font-size: .92rem;
+  font-weight: 660;
+  overflow-wrap: anywhere;
+}
+
+.checkout-method-card { min-height: 58px; padding: 9px 12px; border-radius: inherit; }
+.checkout-methods input[type="radio"] { flex: none; width: 17px; height: 17px; accent-color: var(--green); }
+.checkout-method-label { min-width: 0; flex: 1; }
+.checkout-method-icon { display: grid; flex: none; place-items: center; width: 32px; height: 32px; border-radius: 7px; background: var(--soft); color: var(--green); }
+.checkout-method-card:hover .checkout-method-icon, .checkout-method-option[data-selected="true"] .checkout-method-icon { background: var(--mint-pale); }
+.checkout-method-option[data-selected="true"] { border-color: var(--green); background: #f2fbf7; }
+.checkout-method-card:has(:focus-visible), .checkout-bank-card:has(:focus-visible) { outline: 3px solid var(--green); outline-offset: 2px; }
+.checkout-methods input:focus-visible { outline: none; }
+.checkout-bank-chevron { color: var(--green); transition: rotate 180ms ease; }
+.checkout-method-option[data-selected="true"] .checkout-bank-chevron { rotate: 180deg; }
+.checkout-bank-panel { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 200ms ease, opacity 170ms ease; }
+.checkout-bank-panel[data-open="true"] { grid-template-rows: 1fr; opacity: 1; }
+.checkout-bank-panel-inner { min-height: 0; overflow: hidden; }
+.checkout-bank-fieldset { min-width: 0; margin: 0 8px 8px; padding: 4px; }
+.checkout-methods .checkout-bank-fieldset > legend { margin-bottom: 4px; color: var(--muted); font-size: .85rem; }
+.checkout-bank-card { min-height: 46px; padding: 6px 8px; border: 1px solid #cadbd5; border-radius: 8px; background: var(--white); font-size: .88rem; }
+.checkout-bank-card:hover, .checkout-bank-card:has(:checked) { border-color: var(--green); }
+.checkout-bank-card:has(:checked) { background: var(--mint-pale); color: #11584d; }
+.checkout-bank-logo { display: grid; flex: none; place-items: center; inline-size: 72px; min-height: 28px; padding-inline: 4px; border-radius: 4px; background: var(--white); }
+.checkout-bank-logo img { width: 100%; height: 24px; object-fit: contain; }
+.checkout-total { border-color: #dbe7e2; font-size: .95rem; font-weight: 700; }
+.checkout-total dd { font-size: 1.55rem; font-variant-numeric: tabular-nums; letter-spacing: -.035em; }
+.subscription-note { color: var(--muted); font-size: .84rem; line-height: 1.5; }
+.subscription-error { color: #a0163e; font-size: .9rem; }
+
+.subscription-panel {
+  width: min(100% - 32px, 565px);
+  margin-inline: auto;
+  padding-block: clamp(18px, 4vw, 42px);
+}
+
+.subscription-panel-header { margin-bottom: 18px; }
+.subscription-panel-content {
+  padding: clamp(19px, 4vw, 35px);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--white);
+}
+
+.subscription-panel h1 { font-size: clamp(1.55rem, 3.8vw, 2.25rem); }
+.subscription-details { margin-block: 19px; border-top: 1px solid var(--border); }
+.subscription-details > div { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: .9rem; }
+.subscription-details dt { color: var(--muted); }
+.subscription-details dd { font-weight: 690; overflow-wrap: anywhere; }
+.subscription-reference { font-size: .83rem; font-variant-numeric: tabular-nums; }
+.subscription-actions { display: flex; align-items: start; flex-wrap: wrap; gap: 8px; }
+.subscription-success-status { display: flex; align-items: center; gap: 8px; margin-top: 16px; color: var(--green); font-size: .89rem; font-weight: 680; }
+.subscription-success-icon { display: grid; width: 48px; height: 48px; place-items: center; margin-bottom: 14px; border-radius: 50%; color: var(--green); background: var(--mint-pale); }
+.subscription-dashboard-note { margin-top: 12px; }
+
+@media (max-width: 759px) {
+  .checkout-method-card { min-height: 54px; padding-inline: 10px; gap: 8px; }
+  .checkout-split { grid-template-columns: minmax(0, 1fr); }
+  .checkout-plan, .checkout-payment { padding: clamp(18px, 5vw, 36px); }
+  .checkout-plan-content, .checkout-payment-content { margin-inline: auto; max-width: 530px; }
+  .checkout-plan-header { margin-bottom: 21px; }
+  .checkout-period, .checkout-features { margin-top: 16px; }
+}
+
+@media (max-width: 370px) {
+  .subscription-details > div { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+  .subscription-actions .button { width: 100%; }
+}
