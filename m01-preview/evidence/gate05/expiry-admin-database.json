@@ -1,0 +1,9 @@
+{
+  "source": "PostgreSQL Supabase lokal, tenant sintetis",
+  "activePlan": "free",
+  "expiredPro": 1,
+  "statusAudits": 2,
+  "disableAudits": 1,
+  "disabledPoints": 2,
+  "feedbackRetained": 1
+}

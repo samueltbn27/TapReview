@@ -1,0 +1,3 @@
+-- Plans are seeded by the foundation migration so all environments share them.
+-- Merchant onboarding creates the default aspects for each new business.
+-- Persistent tests provision synthetic accounts and tenant data at runtime.

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { feedbackPayload, MAX_BODY_BYTES, type CustomerAccess, type Receipt } from "./contract";
+import { feedbackPayload, MAX_BODY_BYTES, type ApiErrorResponse, type CustomerAccess, type Receipt } from "./contract";
 
 const id = (number: number) => `00000000-0000-4000-8000-${String(number).padStart(12, "0")}`;
 const business = {
@@ -56,7 +56,8 @@ const headers = { "Cache-Control": "no-store" };
 const records = new Map<string, { canonical: string; receipt: Receipt }>();
 
 function error(status: number, code: string, message: string, fieldErrors?: Record<string, string>) {
-  return Response.json({ error: { code, message, fieldErrors } }, { status, headers });
+  const body: ApiErrorResponse = { error: { code, message, fieldErrors } };
+  return Response.json(body, { status, headers });
 }
 
 function unavailable() {

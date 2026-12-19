@@ -3,7 +3,7 @@ import { GeistSans } from "geist/font/sans";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Umpan balik pelanggan · TapReview",
+  title: "TapReview",
   robots: { index: false, follow: false },
   referrer: "no-referrer",
 };

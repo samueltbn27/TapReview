@@ -1,0 +1,27 @@
+{
+  "source": "PostgreSQL Supabase lokal, tenant sintetis",
+  "history": 3,
+  "effective": 1,
+  "activePlan": "free",
+  "paidAmounts": [
+    29000,
+    79000
+  ],
+  "feedbackRetained": 1,
+  "timesSwitchedToFree": 1,
+  "businessParallelStatuses": [
+    201,
+    409,
+    409
+  ],
+  "proParallelStatuses": [
+    201,
+    409
+  ],
+  "freeLimit": 1,
+  "restart": {
+    "effectivePlan": "free",
+    "feedbacks": 1,
+    "transactions": 2
+  }
+}

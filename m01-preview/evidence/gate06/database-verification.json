@@ -1,0 +1,35 @@
+{
+  "rls": 12,
+  "plans": [
+    [
+      "free",
+      0,
+      1
+    ],
+    [
+      "pro",
+      29000,
+      10
+    ],
+    [
+      "business",
+      79000,
+      30
+    ]
+  ],
+  "versions": [
+    "20261218000100",
+    "20261218000200",
+    "20261218000300",
+    "20261218000400"
+  ],
+  "anonResolver": false,
+  "ownerResolver": false,
+  "ownerRoleUpdate": false,
+  "ownerSimulation": false,
+  "ownerScoreUpdate": false,
+  "tenantReferences": 5,
+  "serviceSimulation": true,
+  "anonFeedbackSelect": false,
+  "activeSubscriptionIndex": 1
+}

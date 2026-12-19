@@ -1,0 +1,8 @@
+{
+  "source": "REST TapReview terhadap PostgreSQL Supabase lokal, tenant sintetis",
+  "downgradeHttp": 200,
+  "createHttp": 409,
+  "effectivePlan": "free",
+  "limit": 1,
+  "activePoints": 1
+}
