@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
 import { getAvailablePlan } from "@/config/plans";
 import { pricingHref } from "@/config/site";
-import { getPaidPlan, isPaymentMethod } from "@/config/subscription";
+import { getPaidPlan, isPaymentMethod, isVirtualAccountBank } from "@/config/subscription";
 import { createPreviewSession, getPreviewSession, getPreviewSubscriptionService, type PreviewPayment } from "@/lib/subscription-preview";
 
 function readBusinessProfile(form: FormData) {
@@ -39,19 +39,22 @@ export async function beginPreviewPayment(planId: string, _previous: string | nu
 
   const method = form.get("paymentMethod");
   if (!isPaymentMethod(method)) return "Pilih salah satu metode pembayaran simulasi.";
+  const bankInput = form.get("virtualAccountBank");
+  const bank = method === "bank" && isVirtualAccountBank(bankInput) ? bankInput : undefined;
+  if (method === "bank" && !bank) return "Pilih bank untuk Virtual Account.";
 
   const session = await getPreviewSession();
   const current = session?.payment;
   const sameProfile = session?.email === profile.email && session.businessName === profile.businessName;
-  if (sameProfile && current?.planId === plan.id && current.amount === plan.monthlyPrice && current.method === method) {
+  if (sameProfile && current?.planId === plan.id && current.amount === plan.monthlyPrice && current.method === method && current.bank === bank) {
     if (current.status === "succeeded") redirect(`/subscription/success?ref=${current.reference}`);
     if (current.status === "pending") redirect(`/subscription/payment?ref=${current.reference}`);
   }
 
   const reference = randomUUID();
-  const payment: PreviewPayment = { reference, planId: plan.id, amount: plan.monthlyPrice, method, status: "pending" };
-  if (session) {
-    Object.assign(session, profile, { payment });
+  const payment: PreviewPayment = { reference, planId: plan.id, amount: plan.monthlyPrice, method, bank, status: "pending" };
+  if (sameProfile) {
+    session.payment = payment;
   } else {
     await createPreviewSession({ ...profile, freeActive: false, payment });
   }

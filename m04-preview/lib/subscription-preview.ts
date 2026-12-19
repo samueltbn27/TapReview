@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { getAvailablePlan, type PlanId } from "@/config/plans";
-import { getPaidPlan, type PaymentMethod } from "@/config/subscription";
+import { getPaidPlan, type StoredPaymentMethod, type VirtualAccountBank } from "@/config/subscription";
 import { createSubscriptionStatusService, SubscriptionAccessError } from "@/lib/subscription-service";
 
 type PaymentStatus = "pending" | "succeeded" | "failed" | "cancelled";
@@ -11,7 +11,8 @@ export type PreviewPayment = {
   reference: string;
   planId: PlanId;
   amount: number;
-  method: PaymentMethod;
+  method: StoredPaymentMethod;
+  bank?: VirtualAccountBank;
   status: PaymentStatus;
 };
 

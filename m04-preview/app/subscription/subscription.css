@@ -99,26 +99,46 @@
 
 .checkout-methods { min-width: 0; margin-top: 3px; }
 .checkout-methods legend { margin-bottom: 9px; font-size: .9rem; font-weight: 690; }
-.checkout-method-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.checkout-method-grid label {
-  display: flex;
-  min-height: 52px;
-  align-items: center;
-  gap: 8px;
-  padding: 9px 11px;
+.checkout-method-list, .checkout-bank-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.checkout-method-option {
+  min-width: 0;
   border: 1px solid #cadbd5;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: .87rem;
-  font-weight: 660;
+  border-radius: 10px;
+  background: var(--white);
+  transition: border-color 150ms ease, background-color 150ms ease;
 }
 
-.checkout-method-grid input { flex: none; width: 16px; height: 16px; accent-color: var(--green); }
-.checkout-method-grid svg { color: var(--green); }
-.checkout-method-grid label:hover, .checkout-method-grid label:has(:checked) { border-color: var(--green); }
-.checkout-method-grid label:has(:checked) { background: var(--mint-pale); }
-.checkout-method-grid label:has(:focus-visible) { outline: 3px solid var(--green); outline-offset: 2px; }
-.checkout-method-grid input:focus-visible { outline: none; }
+.checkout-method-card, .checkout-bank-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  cursor: pointer;
+  font-size: .92rem;
+  font-weight: 660;
+  overflow-wrap: anywhere;
+}
+
+.checkout-method-card { min-height: 58px; padding: 9px 12px; border-radius: inherit; }
+.checkout-methods input[type="radio"] { flex: none; width: 17px; height: 17px; accent-color: var(--green); }
+.checkout-method-label { min-width: 0; flex: 1; }
+.checkout-method-icon { display: grid; flex: none; place-items: center; width: 32px; height: 32px; border-radius: 7px; background: var(--soft); color: var(--green); }
+.checkout-method-card:hover .checkout-method-icon, .checkout-method-option[data-selected="true"] .checkout-method-icon { background: var(--mint-pale); }
+.checkout-method-option[data-selected="true"] { border-color: var(--green); background: #f2fbf7; }
+.checkout-method-card:has(:focus-visible), .checkout-bank-card:has(:focus-visible) { outline: 3px solid var(--green); outline-offset: 2px; }
+.checkout-methods input:focus-visible { outline: none; }
+.checkout-bank-chevron { color: var(--green); transition: rotate 180ms ease; }
+.checkout-method-option[data-selected="true"] .checkout-bank-chevron { rotate: 180deg; }
+.checkout-bank-panel { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 200ms ease, opacity 170ms ease; }
+.checkout-bank-panel[data-open="true"] { grid-template-rows: 1fr; opacity: 1; }
+.checkout-bank-panel-inner { min-height: 0; overflow: hidden; }
+.checkout-bank-fieldset { min-width: 0; margin: 0 8px 8px; padding: 4px; }
+.checkout-methods .checkout-bank-fieldset > legend { margin-bottom: 4px; color: var(--muted); font-size: .85rem; }
+.checkout-bank-card { min-height: 46px; padding: 6px 8px; border: 1px solid #cadbd5; border-radius: 8px; background: var(--white); font-size: .88rem; }
+.checkout-bank-card:hover, .checkout-bank-card:has(:checked) { border-color: var(--green); }
+.checkout-bank-card:has(:checked) { background: var(--mint-pale); color: #11584d; }
+.checkout-bank-logo { display: grid; flex: none; place-items: center; inline-size: 72px; min-height: 28px; padding-inline: 4px; border-radius: 4px; background: var(--white); }
+.checkout-bank-logo img { width: 100%; height: 24px; object-fit: contain; }
 .checkout-total { border-color: #dbe7e2; font-size: .95rem; font-weight: 700; }
 .checkout-total dd { font-size: 1.55rem; font-variant-numeric: tabular-nums; letter-spacing: -.035em; }
 .subscription-note { color: var(--muted); font-size: .84rem; line-height: 1.5; }
@@ -150,6 +170,7 @@
 .subscription-dashboard-note { margin-top: 12px; }
 
 @media (max-width: 759px) {
+  .checkout-method-card { min-height: 54px; padding-inline: 10px; gap: 8px; }
   .checkout-split { grid-template-columns: minmax(0, 1fr); }
   .checkout-plan, .checkout-payment { padding: clamp(18px, 5vw, 36px); }
   .checkout-plan-content, .checkout-payment-content { margin-inline: auto; max-width: 530px; }
@@ -158,7 +179,6 @@
 }
 
 @media (max-width: 370px) {
-  .checkout-method-grid { grid-template-columns: minmax(0, 1fr); }
   .subscription-details > div { grid-template-columns: minmax(0, 1fr); gap: 3px; }
   .subscription-actions .button { width: 100%; }
 }

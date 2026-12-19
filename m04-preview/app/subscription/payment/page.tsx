@@ -4,7 +4,7 @@ import { PaymentDetails } from "@/components/subscription/payment-details";
 import { PreviewPanel } from "@/components/subscription/preview-panel";
 import { Button } from "@/components/ui/button";
 import { planCheckoutHref, pricingHref } from "@/config/site";
-import { paymentMethods } from "@/config/subscription";
+import { getStoredPaymentMethod } from "@/config/subscription";
 import { getPreviewPayment } from "@/lib/subscription-preview";
 import { finishPreviewPayment } from "../actions";
 
@@ -22,7 +22,7 @@ export default async function PaymentConfirmation({ searchParams }: { searchPara
 
   return (
     <PreviewPanel title={title} intro={pending
-      ? `${paymentMethods[payment.method].description} Pilih hasil untuk menguji alur simulasi.`
+      ? `${getStoredPaymentMethod(payment.method).description} Pilih hasil untuk menguji alur simulasi.`
       : "Kamu bisa mencoba lagi dengan paket yang sama."}>
       <PaymentDetails payment={payment} planName={plan.name} />
       {pending ? (

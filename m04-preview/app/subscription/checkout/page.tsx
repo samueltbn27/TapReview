@@ -1,17 +1,14 @@
-import { Building2, CreditCard, QrCode, Wallet } from "lucide-react";
 import { redirect } from "next/navigation";
 import { BusinessProfileFields } from "@/components/subscription/business-profile-fields";
+import { CheckoutPaymentMethods } from "@/components/subscription/checkout-payment-methods";
 import { PreviewForm } from "@/components/subscription/preview-form";
 import { SubscriptionSplit } from "@/components/subscription/subscription-split";
 import { planCheckoutHref, pricingHref } from "@/config/site";
-import { getPaidPlan, paymentMethods, type PaymentMethod } from "@/config/subscription";
+import { getPaidPlan } from "@/config/subscription";
 import { formatRupiah } from "@/data/marketing";
 import { beginPreviewPayment } from "../actions";
 
 export const metadata = { title: "Checkout langganan" };
-
-const methodIcons = { qris: QrCode, wallet: Wallet, bank: Building2, card: CreditCard };
-const methodKeys = Object.keys(paymentMethods) as PaymentMethod[];
 
 export default async function SubscriptionCheckout({ searchParams }: { searchParams: Promise<{ plan?: string }> }) {
   const { plan: requested } = await searchParams;
@@ -25,21 +22,7 @@ export default async function SubscriptionCheckout({ searchParams }: { searchPar
         <div className="checkout-business-fields">
           <BusinessProfileFields mode="checkout" />
         </div>
-        <fieldset className="checkout-methods" aria-describedby="payment-preview-note">
-          <legend>Metode pembayaran</legend>
-          <div className="checkout-method-grid">
-            {methodKeys.map((method) => {
-              const Icon = methodIcons[method];
-              return (
-                <label key={method}>
-                  <input type="radio" name="paymentMethod" value={method} required />
-                  <Icon size={19} aria-hidden="true" />
-                  <span>{paymentMethods[method].label}</span>
-                </label>
-              );
-            })}
-          </div>
-        </fieldset>
+        <CheckoutPaymentMethods />
         <dl className="checkout-total"><dt>Total biaya</dt><dd>{formatRupiah(plan.monthlyPrice)}</dd></dl>
         <p className="subscription-note" id="payment-preview-note">Mode simulasi. Gunakan data bisnis fiktif. Simulasi tidak menagih dana atau mengaktifkan paket berbayar.</p>
       </PreviewForm>
