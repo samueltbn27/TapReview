@@ -33,7 +33,8 @@ export async function readEntitlement(supabase: UserClient, businessId: string) 
 }
 
 export function pointUrl(token: string) {
-  return `${tapreviewOrigin() ?? ""}/f/${encodeURIComponent(token)}`;
+  const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+  return `${tapreviewOrigin() ?? ""}${basePath}/f/${encodeURIComponent(token)}`;
 }
 
 const planNames = { free: "Free", pro: "Pro", business: "Business" };

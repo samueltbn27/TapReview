@@ -15,7 +15,10 @@ function readPublicApiOrigin() {
 
 const publicEndpoints = ["/api/v1/public/access-points/:token", "/api/v1/public/feedback"];
 
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH?.trim() || undefined;
+
 const config: NextConfig = {
+  ...(basePath ? { basePath } : {}),
   poweredByHeader: false,
   async headers() {
     return [

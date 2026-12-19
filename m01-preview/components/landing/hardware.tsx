@@ -13,7 +13,7 @@ export function Hardware() {
             <article className="hardware-card" key={product.name}>
               <Image
                 className="hardware-image"
-                src={`/hardware/${product.image}`}
+                src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/hardware/${product.image}`}
                 alt={product.alt}
                 width={1536}
                 height={1024}

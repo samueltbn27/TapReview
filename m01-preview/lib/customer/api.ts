@@ -6,8 +6,10 @@ export class CustomerApiError extends Error {
   }
 }
 
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
 export async function resolveAccess(token: string, signal: AbortSignal) {
-  const response = await fetch(`/api/v1/public/access-points/${encodeURIComponent(token)}`, {
+  const response = await fetch(`${basePath}/api/v1/public/access-points/${encodeURIComponent(token)}`, {
     cache: "no-store",
     signal: AbortSignal.any([signal, AbortSignal.timeout(12_000)]),
   });
@@ -16,7 +18,7 @@ export async function resolveAccess(token: string, signal: AbortSignal) {
 }
 
 export async function submitFeedback(payload: FeedbackPayload) {
-  const response = await fetch("/api/v1/public/feedback", {
+  const response = await fetch(`${basePath}/api/v1/public/feedback`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),

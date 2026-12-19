@@ -37,7 +37,8 @@ export async function register(formData: FormData) {
   if (!supabase) redirect(authDestination("/register", plan, "layanan"));
 
   const suppliedOrigin = tapreviewOrigin();
-  const callback = suppliedOrigin ? new URL("/auth/callback", suppliedOrigin) : null;
+  const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+  const callback = suppliedOrigin ? new URL(`${basePath}/auth/callback`, suppliedOrigin) : null;
   if (callback && plan) callback.searchParams.set("plan", plan);
   const { data, error } = await supabase.auth.signUp({
     ...parsed.data,
@@ -46,12 +47,17 @@ export async function register(formData: FormData) {
       ...(callback ? { emailRedirectTo: callback.href } : {}),
     },
   });
-  if (error) redirect(authDestination("/register", plan, "daftar"));
+  if (error) {
+    if (error.code === "email_address_invalid") redirect(authDestination("/register", plan, "email_tidak_valid"));
+    if (error.code === "over_email_send_rate_limit") redirect(authDestination("/register", plan, "batas_email"));
+    redirect(authDestination("/register", plan, "daftar"));
+  }
   if (!data.session) redirect(authDestination("/login", plan, "verifikasi"));
 
   const onboarding = await onboardMerchant(supabase, name.data);
   if (onboarding.error) redirect("/dashboard?pesan=gagal");
-  redirect(merchantDestination(plan));
+  await supabase.auth.signOut({ scope: "local" });
+  redirect(authDestination("/login", plan, "terdaftar"));
 }
 
 export async function logout() {

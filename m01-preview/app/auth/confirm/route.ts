@@ -5,6 +5,7 @@ import { createUserClient } from "@/lib/supabase/server-user";
 import { onboardingSuggestion, onboardMerchant } from "@/lib/auth/merchant";
 
 export async function GET(request: NextRequest) {
+  const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
   const hash = request.nextUrl.searchParams.get("token_hash");
   const type = request.nextUrl.searchParams.get("type");
   const supabase = await createUserClient();
@@ -14,10 +15,10 @@ export async function GET(request: NextRequest) {
       const name = onboardingSuggestion(data.user.user_metadata);
       if (name) {
         const onboarding = await onboardMerchant(supabase, name);
-        if (onboarding.error) redirect("/dashboard?pesan=gagal");
+        if (onboarding.error) redirect(`${basePath}/dashboard?pesan=gagal`);
       }
-      redirect(merchantDestination(request.nextUrl.searchParams.get("plan")));
+      redirect(`${basePath}${merchantDestination(request.nextUrl.searchParams.get("plan"))}`);
     }
   }
-  redirect("/login?pesan=tautan");
+  redirect(`${basePath}/login?pesan=tautan`);
 }

@@ -9,7 +9,7 @@ export function QrDialog({ id, label, url, business }: { id: string; label: stri
   const dialog = useRef<HTMLDialogElement>(null);
   const [opened, setOpened] = useState(false);
   const [message, setMessage] = useState("");
-  const qr = `/api/v1/access-points/${id}/qr`;
+  const qr = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/api/v1/access-points/${id}/qr`;
 
   async function copyUrl() {
     try {
